@@ -159,9 +159,11 @@ function graficoDispersao(req, res) {
             if (reta) {
                 let menorX = Math.min(...x);
                 let maiorX = Math.max(...x);
+                let yNaReta = function (valor) { return reta.a * valor + reta.b; };
+
                 tendencia = {
-                    inicio: { x: menorX, y: Math.round(reta.a * menorX + reta.b) },
-                    fim: { x: maiorX, y: Math.round(reta.a * maiorX + reta.b) }
+                    inicio: { x: menorX, y: yNaReta(menorX) },
+                    fim: { x: maiorX, y: yNaReta(maiorX) }
                 };
             }
 

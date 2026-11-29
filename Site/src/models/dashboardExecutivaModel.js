@@ -1,5 +1,8 @@
 let database = require("../database/config");
 
+
+let FILTRO_GENERO = "FIND_IN_SET(?, REPLACE(generos, ', ', ','))";
+
 function buscarPerfilPorUsuario(idUsuario) {
     let instrucao = `
         SELECT e.perfil_risco
@@ -10,16 +13,13 @@ function buscarPerfilPorUsuario(idUsuario) {
     return database.executar(instrucao, [idUsuario]);
 }
 
+
 function contarFilmesRecorte(genero, orcamento) {
     let instrucao = `
-        SELECT
-            COUNT(*) AS total,
-            COALESCE(SUM(receita > orcamento), 0) AS positivos
+        SELECT COUNT(*) AS total, COALESCE(SUM(receita > orcamento), 0) AS positivos
         FROM filme
-        WHERE FIND_IN_SET(?, REPLACE(generos, ', ', ','))
-          AND orcamento > 0
-          AND receita > 0
-          AND orcamento <= ?;
+        WHERE ${FILTRO_GENERO}
+          AND orcamento > 0 AND receita > 0 AND orcamento <= ?;
     `;
     return database.executar(instrucao, [genero, orcamento]);
 }
@@ -30,7 +30,7 @@ function listarRetornosDoGenero(genero) {
             orcamento,
             receita / orcamento AS retorno
         FROM filme
-        WHERE FIND_IN_SET(?, REPLACE(generos, ', ', ','))
+        WHERE ${FILTRO_GENERO}
           AND orcamento > 0
           AND receita > 0;
     `;
@@ -41,7 +41,7 @@ function listarFilmesDoRecorte(genero, orcamento) {
     let instrucao = `
         SELECT titulo, orcamento, receita
         FROM filme
-        WHERE FIND_IN_SET(?, REPLACE(generos, ', ', ','))
+        WHERE ${FILTRO_GENERO}
           AND orcamento > 0
           AND receita > 0
           AND orcamento <= ?;
