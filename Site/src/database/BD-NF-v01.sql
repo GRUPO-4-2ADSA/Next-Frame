@@ -87,16 +87,6 @@ CREATE TABLE filme (
     data_lanc DATE
 );
 
-<<<<<<< HEAD
-CREATE TABLE HistoricoAvaliacao (
-    id_historico INT AUTO_INCREMENT PRIMARY KEY,
-    id_usuario INT NOT NULL,
-    historico_orcamento INT NOT NULL,
-    historico_receita INT NOT NULL,
-    historico_genero VARCHAR(20) NOT NULL,
-
-    FOREIGN KEY (id_usuario) REFERENCES Usuario(id_usuario)
-=======
 
 
 CREATE TABLE historicoAvaliacao (
@@ -106,7 +96,6 @@ CREATE TABLE historicoAvaliacao (
     receita 		INT NOT NULL,
     genero 			VARCHAR(20) NOT NULL,
     FOREIGN KEY (id_usuario) REFERENCES usuario (id_usuario)
->>>>>>> 1d7ac5a70f10ce79e701428f4e33955aed16c7ff
 );
 
 CREATE TABLE pesquisa_mid (
@@ -132,26 +121,6 @@ CREATE TABLE interesse (
 
 CREATE INDEX idx_interesse_data ON interesse(data_ref);
 
-<<<<<<< HEAD
--- Gêneros
-INSERT INTO pesquisa_mid (nome, termo_busca) VALUES
-('Terror', '/m/03npn'),
-('Ação', '/m/02kdv5l'),
-('Aventura', '/m/03k9fj'),
-('Comédia', '/m/05p553'),
-('Ficção Científica', '/m/0119r056'),
-('Animação', '/g/120pnns2'),
-('Suspense', '/g/122hp9x6'),
-('Super-herói', '/m/04pbhw'),
-('Fantasia', '/m/011869tv'),
-('Crime', '/m/0119mbcs'),
-('Família', '/g/1215clx1'),
-('Musical', '/m/04t36'),
-('Guerra', '/m/082gq'),
-('Documentário', '/m/0jtdp'),
-('Romance', '/m/02l7c8'),
-('Drama', 'drama movie');
-=======
 -- Gêneros (Terror primeiro: é a âncora usada pelo coletor)
 INSERT INTO genero (nome, termo_busca) VALUES
     ('Action', '/m/02kdv5l'),
@@ -173,7 +142,6 @@ INSERT INTO genero (nome, termo_busca) VALUES
     ('TV Movie','/m/015w9s'),
     ('War', '/m/082gq'),
     ('Western', '/m/0hfjk');
->>>>>>> 1d7ac5a70f10ce79e701428f4e33955aed16c7ff
 
 INSERT INTO empresa
     (nome, razao_social, cnpj, taxa_sucesso_segura, cod_empresa)
