@@ -121,8 +121,8 @@ CREATE TABLE interesse (
 
 CREATE INDEX idx_interesse_data ON interesse(data_ref);
 
--- Gêneros (Terror primeiro: é a âncora usada pelo coletor)
-INSERT INTO genero (nome, termo_busca) VALUES
+-- Gêneros do trendspyg (a âncora do coletor é Thriller)
+INSERT INTO pesquisa_mid (nome, termo_busca) VALUES
     ('Action', '/m/02kdv5l'),
     ('Adventure', '/m/03k9fj'),
     ('Animation', '/g/120pnns2'),
