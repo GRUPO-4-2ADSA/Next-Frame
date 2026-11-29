@@ -78,9 +78,9 @@ Na raiz do projeto, crie um arquivo chamado `.env` (sem `.txt` no final):
 
 ```
 DB_HOST=localhost
-DB_USER=root
+DB_USER='Next-Frame'
 DB_SENHA=sua_senha
-DB_NOME=nextframe_trendspyg
+DB_NOME='next_frame'
 ```
 
 O `DB_NOME` precisa ser o mesmo nome do banco criado pelo script SQL. O `.env` **não** deve ir para o GitHub (veja o [`.gitignore`](#gitignore-sugerido)).
