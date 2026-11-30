@@ -92,9 +92,9 @@ CREATE TABLE filme (
 CREATE TABLE historicoAvaliacao (
 	id_historico 	INT AUTO_INCREMENT PRIMARY KEY,
     id_usuario		INT NOT NULL,
-    historico_orcamento 		INT NOT NULL,
-    historico_receita 		INT NOT NULL,
-    historico_genero 			VARCHAR(20) NOT NULL,
+    orcamento 		INT NOT NULL,
+    receita 		INT NOT NULL,
+    genero 			VARCHAR(20) NOT NULL,
     FOREIGN KEY (id_usuario) REFERENCES usuario (id_usuario)
 );
 
