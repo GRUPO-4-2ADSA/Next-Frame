@@ -584,6 +584,99 @@
 
             carregarDadosComparativa();
 
+
+            // ---------- KPI: Período de Maior Sazonalidade ----------
+
+            document.addEventListener("DOMContentLoaded", function () {
+                plotarMaiorSazonalidade();
+            });
+
+            function plotarMaiorSazonalidade() {
+
+                const genero = sessionStorage.getItem("AVALIACAO_GENERO");
+
+                const informacao = document.querySelector(
+                    ".box-kpi5 .informacao-kpi"
+                );
+
+                const descricao = document.querySelector(
+                    ".box-kpi5 .descricao-kpi"
+                );
+
+                const generosTraduzidos = {
+                    "Action": "AÇÃO",
+                    "Adventure": "AVENTURA",
+                    "Animation": "ANIMAÇÃO",
+                    "Comedy": "COMÉDIA",
+                    "Crime": "CRIME",
+                    "Documentary": "DOCUMENTÁRIO",
+                    "Drama": "DRAMA",
+                    "Family": "FAMÍLIA",
+                    "Fantasy": "FANTASIA",
+                    "History": "HISTÓRIA",
+                    "Horror": "TERROR",
+                    "Music": "MÚSICA",
+                    "Mystery": "MISTÉRIO",
+                    "Romance": "ROMANCE",
+                    "Science Fiction": "FICÇÃO CIENTÍFICA",
+                    "Thriller": "SUSPENSE",
+                    "TV Movie": "FILME PARA TV",
+                    "War": "GUERRA",
+                    "Western": "FAROESTE"
+                };
+
+                if (!genero) {
+                    informacao.textContent = "INDISPONÍVEL";
+                    descricao.textContent = "GÊNERO NÃO INFORMADO PARA AVALIAÇÃO";
+                    return;
+                }
+
+                informacao.textContent = "CARREGANDO...";
+                descricao.textContent = "CALCULANDO MAIOR SAZONALIDADE";
+
+                fetch(`/sazonalidade/maior/${encodeURIComponent(genero)}`)
+                    .then(function (resposta) {
+
+                        if (!resposta.ok) {
+                            return resposta.json().then(function (dados) {
+                                throw new Error(dados.mensagem || "Erro ao consultar sazonalidade.");
+                            });
+                        }
+
+                        return resposta.json();
+                    })
+                    .then(function (dados) {
+
+                        if (dados.erro) {
+                            throw new Error(dados.mensagem);
+                        }
+
+                        const generoTraduzido = generosTraduzidos[genero];
+
+                        if (!generoTraduzido) {
+                            throw new Error("Gênero sem tradução cadastrada.");
+                        }
+
+                        const mediaFormatada = Math.round(dados.media);
+
+                        informacao.textContent = dados.nomeMes;
+
+                        descricao.textContent =
+                            `PICO DE BUSCA EM ${generoTraduzido} · ` +
+                            `ÍNDICE MÉDIO DE ${mediaFormatada}/100`;
+
+                    })
+                    .catch(function (erro) {
+
+                        console.error("Erro na KPI de sazonalidade:", erro);
+
+                        informacao.textContent = "INDISPONÍVEL";
+
+                        descricao.textContent =
+                            erro.message || "NÃO FOI POSSÍVEL CALCULAR A SAZONALIDADE.";
+                    });
+            }
+
         </script>
     </main>
 </body>
