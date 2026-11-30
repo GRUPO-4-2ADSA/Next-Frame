@@ -1,4 +1,3 @@
-
 var database = require("../database/config");
 
 function buscarAvaliacao(idAvaliacao, idUsuario) {
@@ -8,7 +7,7 @@ function buscarAvaliacao(idAvaliacao, idUsuario) {
             orcamento,
             receita,
             genero
-        FROM historicoAvaliacao
+        FROM HistoricoAvaliacao
         WHERE id_historico = ?
         AND id_usuario = ?;
     `;
@@ -22,7 +21,7 @@ function buscarFilmesComparativos(orcamentoMinimo, orcamentoMaximo) {
         SELECT
             f.id_filme,
             f.titulo,
-            f.generos,
+            f.genero,
             f.orcamento,
             f.receita,
             YEAR(f.data_lanc) AS anoLancamento,
@@ -45,19 +44,19 @@ function buscarTop5Generos(genero) {
             g.nome AS genero,
             DATE_FORMAT(i.data_ref, '%Y-%m-%d') AS data,
             i.valor AS interesse
-        FROM poc_trends.interesse i
-        JOIN poc_trends.genero g
+        FROM interesse i
+        JOIN pesquisa_mid g
             ON i.fk_genero = g.id
         LEFT JOIN (
             SELECT
                 i2.fk_genero,
                 AVG(i2.valor) AS media
-            FROM poc_trends.interesse i2
+            FROM interesse i2
             WHERE i2.geo = 'WW'
             AND i2.data_ref > DATE_SUB(
                 (
                     SELECT MAX(data_ref)
-                    FROM poc_trends.interesse
+                    FROM interesse
                     WHERE geo = 'WW'
                 ),
                 INTERVAL 12 MONTH
@@ -72,7 +71,7 @@ function buscarTop5Generos(genero) {
         AND i.data_ref > DATE_SUB(
             (
                 SELECT MAX(data_ref)
-                FROM poc_trends.interesse
+                FROM interesse
                 WHERE geo = 'WW'
             ),
             INTERVAL 12 MONTH
@@ -88,15 +87,15 @@ function buscarHistoricoGenero(genero) {
         SELECT
             i.data_ref AS data,
             i.valor AS interesse
-        FROM poc_trends.interesse i
-        JOIN poc_trends.genero g
+        FROM interesse i
+        JOIN pesquisa_mid g
             ON i.fk_genero = g.id
         WHERE g.nome = ?
         AND i.geo = 'WW'
         AND i.data_ref >= DATE_SUB(
             (
                 SELECT MAX(data_ref)
-                FROM poc_trends.interesse
+                FROM interesse
                 WHERE geo = 'WW'
             ),
             INTERVAL 5 YEAR
@@ -110,13 +109,12 @@ function buscarHistoricoGenero(genero) {
 function buscarUltimaDataInteresse() {
     var instrucaoSql = `
         SELECT DATE_FORMAT(MAX(data_ref), '%Y-%m-%d') AS ultimaData
-        FROM poc_trends.interesse
+        FROM interesse
         WHERE geo = 'WW';
     `;
 
     return database.executar(instrucaoSql);
 }
-
 
 function buscarPosicaoGenero(genero, dataReferencia) {
     var instrucaoSql = `
@@ -125,15 +123,15 @@ function buscarPosicaoGenero(genero, dataReferencia) {
             i.valor AS interesse,
             (
                 SELECT COUNT(*)
-                FROM poc_trends.interesse i2
-                JOIN poc_trends.genero g2
+                FROM interesse i2
+                JOIN pesquisa_mid g2
                     ON i2.fk_genero = g2.id
                 WHERE i2.data_ref = i.data_ref
                 AND i2.geo = 'WW'
                 AND i2.valor > i.valor
             ) + 1 AS posicao
-        FROM poc_trends.interesse i
-        JOIN poc_trends.genero g
+        FROM interesse i
+        JOIN pesquisa_mid g
             ON i.fk_genero = g.id
         WHERE g.nome = ?
         AND i.data_ref = ?
