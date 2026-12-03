@@ -109,9 +109,60 @@ function buscarFilmesPorGenero(genero) {
     return database.executar(instrucaoSql);
 }
 
+function buscarDistribuicaoRoi(orcamento, genero) {
+
+    var instrucaoSql = `
+        SELECT
+            COUNT(*) AS quantidadeTotal,
+
+            SUM(
+                CASE
+                    WHEN f.receita / f.orcamento < 1 THEN 1
+                    ELSE 0
+                END
+            ) AS quantidadeRoiMenorUm,
+
+            SUM(
+                CASE
+                    WHEN f.receita / f.orcamento >= 1
+                    AND f.receita / f.orcamento <= 1.5 THEN 1
+                    ELSE 0
+                END
+            ) AS quantidadeRoiAteUmMeio,
+
+            SUM(
+                CASE
+                    WHEN f.receita / f.orcamento > 1.5
+                    AND f.receita / f.orcamento <= 2 THEN 1
+                    ELSE 0
+                END
+            ) AS quantidadeRoiAteDois,
+
+            SUM(
+                CASE
+                    WHEN f.receita / f.orcamento > 2 THEN 1
+                    ELSE 0
+                END
+            ) AS quantidadeRoiAcimaDois
+
+        FROM filme f
+
+        WHERE f.genero = '${genero}'
+            AND f.orcamento BETWEEN
+                ${orcamento * 0.8}
+                AND ${orcamento * 1.2}
+            AND f.orcamento > 0
+            AND f.receita IS NOT NULL
+            AND f.receita >= 0;
+    `;
+
+    return database.executar(instrucaoSql);
+}
+
 module.exports = {
     buscarPerfilRisco,
     buscarFilmesPorOrcamento,
     buscarFilmesSemelhantesMelhorCenario,
-    buscarFilmesPorGenero
+    buscarFilmesPorGenero,
+    buscarDistribuicaoRoi
 };

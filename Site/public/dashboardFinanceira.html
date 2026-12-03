@@ -174,8 +174,8 @@
 
                 <!-- Retorno financeiro por faixa de ROI -->
                 <div class="box-grafico2">
-                    <span class="info-dica" tabindex="0"
-                        data-dica="O QUE É: como os 87 filmes se dividem por faixa de retorno.&#10;COMO CALCULA: ROI = receita ÷ orçamento. Abaixo de 1 é prejuízo. O número central soma as faixas com retorno positivo.&#10;COMO LER: quanto menor a parte vermelha, melhor. Clique na legenda para ocultar uma faixa.">i</span>
+                    <span class="info-dica" id="dicaRoi" tabindex="0"
+                        data-dica="O QUE É: como os filmes se dividem por faixa de retorno.&#10;COMO CALCULA: ROI = receita ÷ orçamento. Abaixo de 1 é prejuízo. O número central soma as faixas com retorno positivo.&#10;COMO LER: quanto menor a parte vermelha, melhor. Clique na legenda para ocultar uma faixa.">i</span>
                     <h3 class="titulo-grafico">RETORNO FINANCEIRO POR FAIXA DE ROI</h3>
 
                     <div class="area-grafico-pizza">
@@ -185,12 +185,15 @@
                     <div class="faixa-meta">
                         <div class="faixa-meta-topo">
                             <span>Tiveram retorno positivo</span>
-                            <strong>68%</strong>
+                            <strong id="porcentagemRetornoPositivo">0%</strong>
                         </div>
+
                         <div class="faixa-barra">
-                            <div class="faixa-preenchimento"></div>
+                            <div class="faixa-preenchimento" id="barraRetornoPositivo">
+                            </div>
                         </div>
-                        <p>59 de 87 filmes semelhantes</p>
+
+                        <p id="quantidadeFilmesRoi">0 de 0 filmes semelhantes</p>
                     </div>
                 </div>
             </div>
@@ -485,66 +488,152 @@
         graficoRoiPeriodo.update();
     });
 
-    // ---------- Faixas de retorno financeiro (rosca) ----------
-    let faixasRetorno = ['ROI < 1', 'ROI > 1 & ROI < 1,5', 'ROI > 1,5 & ROI < 2', 'ROI > 2'];
-    let resultados = [32, 18, 17, 33];
-    let cores = ['#ff3030', '#fff0a8', '#ffdd55', '#ffc400'];
+    // ---------- Retorno financeiro por faixa de ROI ----------
 
-    // texto no centro da rosca (soma das faixas com retorno positivo), desenhado no próprio canvas
+    let faixasRetorno = [
+        'ROI < 1',
+        'ROI >= 1 & ROI < 1,5',
+        'ROI >= 1,5 & ROI < 2',
+        'ROI >= 2'
+    ];
+
+    let cores = [
+        '#ff3030',
+        '#fff0a8',
+        '#ffdd55',
+        '#ffc400'
+    ];
+
+    let porcentagemRetornoPositivo = 0;
+
     let pluginTextoCentro = {
         id: 'textoCentro',
+
         afterDatasetsDraw: function (chart) {
+
             let arco = chart.getDatasetMeta(0).data[0];
+
+            if (!arco) return;
+
             let ctx = chart.ctx;
 
             ctx.save();
+
             ctx.textAlign = 'center';
             ctx.textBaseline = 'middle';
             ctx.fillStyle = '#ffffff';
+
             ctx.font = 'bold 28px Arial, sans-serif';
-            ctx.fillText('68%', arco.x, arco.y - 8);
+
+            ctx.fillText(
+                porcentagemRetornoPositivo.toLocaleString('pt-BR') + '%',
+                arco.x,
+                arco.y - 8
+            );
+
             ctx.fillStyle = '#d8d2ce';
             ctx.font = '11px Arial, sans-serif';
-            ctx.fillText('retorno positivo', arco.x, arco.y + 16);
+
+            ctx.fillText(
+                'retorno positivo',
+                arco.x,
+                arco.y + 16
+            );
+
             ctx.restore();
         }
     };
 
     const ctxRosca = document.getElementById('graficoRosca');
 
-    new Chart(ctxRosca, {
+    let graficoRosca = new Chart(ctxRosca, {
+
         type: 'doughnut',
-        plugins: [ChartDataLabels, pluginTextoCentro],
+
+        plugins: [
+            ChartDataLabels,
+            pluginTextoCentro
+        ],
+
         data: {
             labels: faixasRetorno,
+
             datasets: [{
-                data: resultados,
+                data: [0, 0, 0, 0],
                 backgroundColor: cores,
                 borderWidth: 0
             }]
         },
+
         options: {
             responsive: true,
             maintainAspectRatio: false,
             cutout: '65%',
+
             plugins: {
+
                 legend: {
                     position: 'right',
-                    labels: { color: '#dce6f2', usePointStyle: true }
-                },
-                datalabels: {
-                    font: { weight: 'bold', size: 12 },
-                    color: function (contexto) {
-                        return '#2a2624';
-                    },
-                    formatter: function (valor) {
-                        return valor + '%';
+                    labels: {
+                        color: '#dce6f2',
+                        usePointStyle: true
                     }
                 },
+
+                datalabels: {
+
+                    font: {
+                        weight: 'bold',
+                        size: 12
+                    },
+
+                    color: '#2a2624',
+
+                    formatter: function (valor, contexto) {
+
+                        let total = contexto.dataset.data.reduce(
+                            function (soma, quantidade) {
+                                return soma + quantidade;
+                            },
+                            0
+                        );
+
+                        if (total === 0 || valor === 0) {
+                            return '';
+                        }
+
+                        return (
+                            (valor / total * 100)
+                                .toLocaleString('pt-BR', {
+                                    maximumFractionDigits: 1
+                                }) + '%'
+                        );
+                    }
+                },
+
                 tooltip: {
+
                     callbacks: {
+
                         label: function (contexto) {
-                            return contexto.label + ': ' + contexto.raw + '% dos filmes';
+
+                            let total = contexto.dataset.data.reduce(
+                                function (soma, quantidade) {
+                                    return soma + quantidade;
+                                },
+                                0
+                            );
+
+                            let quantidade = contexto.raw;
+
+                            let porcentagem = total > 0
+                                ? (quantidade / total) * 100
+                                : 0;
+
+                            return contexto.label + ': ' +
+                                quantidade + ' filmes (' +
+                                porcentagem.toFixed(2).replace('.', ',') +
+                                '%)';
                         }
                     }
                 }
@@ -892,6 +981,9 @@
                 // Atualiza a KPI do pior cenário
                 plotarKpiPiorCenario(dados.roiPiorCenario);
 
+                // Atualiza a rosca de retorno financeiro
+                plotarGraficoRoi(dados.distribuicaoRoi);
+
             })
             .catch(function (erro) {
                 console.log("Erro na análise de orçamento:", erro);
@@ -1113,5 +1205,49 @@
         graficoEmpilhado.update();
     }
 
+    // Grafico RETORNO FINANCEIRO POR FAIXA DE ROI
+
+    function plotarGraficoRoi(dados) {
+
+        if (!dados) return;
+
+        let quantidadeTotal = Number(dados.quantidadeTotal) || 0;
+
+        let quantidadeRetornoPositivo =
+            Number(dados.quantidadeRetornoPositivo) || 0;
+
+        porcentagemRetornoPositivo =
+            Number(dados.porcentagemRetornoPositivo) || 0;
+
+        graficoRosca.data.datasets[0].data = dados.faixas;
+
+        graficoRosca.update();
+
+        document.getElementById(
+            'porcentagemRetornoPositivo'
+        ).textContent =
+            porcentagemRetornoPositivo
+                .toLocaleString('pt-BR') + '%';
+
+        document.getElementById(
+            'barraRetornoPositivo'
+        ).style.width = porcentagemRetornoPositivo + '%';
+
+        document.getElementById(
+            'quantidadeFilmesRoi'
+        ).textContent =
+            quantidadeRetornoPositivo +
+            ' de ' +
+            quantidadeTotal +
+            ' filmes semelhantes';
+
+        document.getElementById("dicaRoi").setAttribute(
+            "data-dica",
+            "O QUE É: como os " + quantidadeTotal +
+            " filmes se dividem por faixa de retorno.\n" +
+            "COMO CALCULA: ROI = receita ÷ orçamento. Abaixo de 1 é prejuízo. O número central soma as faixas com retorno positivo.\n" +
+            "COMO LER: quanto menor a parte vermelha, melhor. Clique na legenda para ocultar uma faixa."
+        );
+    }
 
 </script>

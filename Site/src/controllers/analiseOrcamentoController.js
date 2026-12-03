@@ -410,6 +410,7 @@ function calcularRoiPiorCenario(filmesSemelhantes, filmesGenero) {
 }
 
 // Controller principal
+
 function analisarOrcamento(req, res) {
 
     var orcamento = Number(req.body.orcamentoServer);
@@ -441,12 +442,10 @@ function analisarOrcamento(req, res) {
 
     genero = genero.trim();
 
-    // Primeiro busca o perfil de risco
     buscarPerfilRisco(idUsuario)
 
         .then(function (dadosPerfil) {
 
-            // Busca os dados dos cinco cenários
             return analiseOrcamentoModel.buscarFilmesPorOrcamento(
                 orcamento,
                 genero
@@ -457,14 +456,11 @@ function analisarOrcamento(req, res) {
                     dadosPerfil
                 );
 
-                // Busca filmes do mesmo gênero e orçamento semelhante
                 return analiseOrcamentoModel.buscarFilmesSemelhantesMelhorCenario(
                     orcamento,
                     genero
                 ).then(function (filmesSemelhantes) {
 
-                    // Busca todos os filmes válidos do gênero,
-                    // sem aplicar filtro de orçamento
                     return analiseOrcamentoModel.buscarFilmesPorGenero(
                         genero
                     ).then(function (filmesGenero) {
@@ -481,7 +477,77 @@ function analisarOrcamento(req, res) {
                                 filmesGenero
                             );
 
-                        return analise;
+                        return analiseOrcamentoModel.buscarDistribuicaoRoi(
+                            orcamento,
+                            genero
+                        ).then(function (resultadoRoi) {
+
+                            var dadosRoi = {};
+
+                            if (resultadoRoi.length > 0) {
+                                dadosRoi = resultadoRoi[0];
+                            }
+
+                            var quantidadeTotal = Number(dadosRoi.quantidadeTotal);
+
+                            if (!quantidadeTotal) {
+                                quantidadeTotal = 0;
+                            }
+
+                            var quantidadeRoiMenorUm = Number(dadosRoi.quantidadeRoiMenorUm);
+
+                            if (!quantidadeRoiMenorUm) {
+                                quantidadeRoiMenorUm = 0;
+                            }
+
+                            var quantidadeRoiAteUmMeio = Number(dadosRoi.quantidadeRoiAteUmMeio);
+
+                            if (!quantidadeRoiAteUmMeio) {
+                                quantidadeRoiAteUmMeio = 0;
+                            }
+
+                            var quantidadeRoiAteDois = Number(dadosRoi.quantidadeRoiAteDois);
+
+                            if (!quantidadeRoiAteDois) {
+                                quantidadeRoiAteDois = 0;
+                            }
+
+                            var quantidadeRoiAcimaDois = Number(dadosRoi.quantidadeRoiAcimaDois);
+
+                            if (!quantidadeRoiAcimaDois) {
+                                quantidadeRoiAcimaDois = 0;
+                            };
+
+                            var quantidadeRetornoPositivo =
+                                quantidadeRoiAteUmMeio +
+                                quantidadeRoiAteDois +
+                                quantidadeRoiAcimaDois;
+
+                            var porcentagemRetornoPositivo = 0;
+
+                            if (quantidadeTotal > 0) {
+                                porcentagemRetornoPositivo = Number(
+                                    (
+                                        quantidadeRetornoPositivo /
+                                        quantidadeTotal * 100
+                                    ).toFixed(2)
+                                );
+                            }
+
+                            analise.distribuicaoRoi = {
+                                quantidadeTotal: quantidadeTotal,
+                                quantidadeRetornoPositivo: quantidadeRetornoPositivo,
+                                porcentagemRetornoPositivo: porcentagemRetornoPositivo,
+                                faixas: [
+                                    quantidadeRoiMenorUm,
+                                    quantidadeRoiAteUmMeio,
+                                    quantidadeRoiAteDois,
+                                    quantidadeRoiAcimaDois
+                                ]
+                            };
+
+                            return analise;
+                        });
                     });
                 });
             });
@@ -502,6 +568,7 @@ function analisarOrcamento(req, res) {
             });
         });
 }
+
 
 module.exports = {
     analisarOrcamento
