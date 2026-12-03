@@ -97,7 +97,7 @@ public class LeituraExcel {
                                         String orcamentoTexto = dadosLinha[8]; // Coluna I: orçamento
                                         String idioma = dadosLinha[10]; // Coluna K: idioma original
                                         String descricao = dadosLinha[12]; // Coluna M: descrição
-                                        String generos = dadosLinha[14]; // Coluna O: gêneros
+                                        String generos = dadosLinha[14].split(",")[0].trim(); // Coluna O: gêneros
                                         String produtoras = dadosLinha[15]; // Coluna P: produtoras
 
                                         if (titulo == null || titulo.isBlank()
