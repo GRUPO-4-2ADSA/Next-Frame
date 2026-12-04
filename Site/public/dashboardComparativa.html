@@ -124,13 +124,21 @@
                     <h6 class="descricao-kpi" id="descricaoRanking"></h6>
                 </div>
 
+
                 <div class="box-kpi7">
                     <span class="info-dica" tabindex="0"
-                        data-dica="O QUE É: quanto o interesse pelo gênero oscila ao longo do ano.&#10;COMO CALCULA: mês de pico ÷ mês típico (mediana dos 12 meses). Google Trends, Brasil, últimos 5 anos.&#10;COMO LER: até 1,3× é estabilidade alta, de 1,3× a 1,6× é média e acima de 1,6× é baixa: o interesse depende muito da época.">i</span>
+                        data-dica="O QUE É: quanto o interesse pelo gênero oscila ao longo do tempo.&#10;COMO CALCULA: interesse do mês de pico ÷ mediana dos interesses mensais dos últimos 12 meses, em uma janela móvel.&#10;COMO LER: até 1,3× é estabilidade alta; acima de 1,3× até 1,6× é média; acima de 1,6× é baixa. Quanto maior o índice, maior a concentração do interesse em determinados períodos.">
+                        i
+                    </span>
                     <h6 class="titulo-kpi">ESTABILIDADE DO INTERESSE</h6>
-                    <h5 class="informacao-kpi">BAIXA</h5>
-                    <h6 class="descricao-kpi">OUTUBRO REGISTRA PICO 90% ACIMA DA MEDIANA DOS DEMAIS MESES</h6>
+                    <h5 class="informacao-kpi" id="estabilidadeInteresse">
+                        CARREGANDO...
+                    </h5>
+                    <h6 class="descricao-kpi" id="descricaoEstabilidade">
+                        CALCULANDO ESTABILIDADE DO INTERESSE
+                    </h6>
                 </div>
+
             </div>
         </div>
 
@@ -699,6 +707,158 @@
 
             carregarDadosComparativa();
             carregarDadosGoogleTrends();
+
+
+            // ---------- KPI: Período de Maior Sazonalidade ----------
+
+            document.addEventListener("DOMContentLoaded", function () {
+                plotarMaiorSazonalidade();
+            });
+
+            function plotarMaiorSazonalidade() {
+
+                const genero = sessionStorage.getItem("AVALIACAO_GENERO");
+
+                const informacao = document.querySelector(
+                    ".box-kpi5 .informacao-kpi"
+                );
+
+                const descricao = document.querySelector(
+                    ".box-kpi5 .descricao-kpi"
+                );
+
+                const generosTraduzidos = {
+                    "Action": "AÇÃO",
+                    "Adventure": "AVENTURA",
+                    "Animation": "ANIMAÇÃO",
+                    "Comedy": "COMÉDIA",
+                    "Crime": "CRIME",
+                    "Documentary": "DOCUMENTÁRIO",
+                    "Drama": "DRAMA",
+                    "Family": "FAMÍLIA",
+                    "Fantasy": "FANTASIA",
+                    "History": "HISTÓRIA",
+                    "Horror": "TERROR",
+                    "Music": "MÚSICA",
+                    "Mystery": "MISTÉRIO",
+                    "Romance": "ROMANCE",
+                    "Science Fiction": "FICÇÃO CIENTÍFICA",
+                    "Thriller": "SUSPENSE",
+                    "TV Movie": "FILME PARA TV",
+                    "War": "GUERRA",
+                    "Western": "FAROESTE"
+                };
+
+                if (!genero) {
+                    informacao.textContent = "INDISPONÍVEL";
+                    descricao.textContent = "GÊNERO NÃO INFORMADO PARA AVALIAÇÃO";
+                    return;
+                }
+
+                informacao.textContent = "CARREGANDO...";
+                descricao.textContent = "CALCULANDO MAIOR SAZONALIDADE";
+
+                fetch(`/sazonalidade/maior/${encodeURIComponent(genero)}`)
+                    .then(function (resposta) {
+
+                        if (!resposta.ok) {
+                            return resposta.json().then(function (dados) {
+                                throw new Error(dados.mensagem || "Erro ao consultar sazonalidade.");
+                            });
+                        }
+
+                        return resposta.json();
+                    })
+                    .then(function (dados) {
+
+                        if (dados.erro) {
+                            throw new Error(dados.mensagem);
+                        }
+
+                        const generoTraduzido = generosTraduzidos[genero];
+
+                        if (!generoTraduzido) {
+                            throw new Error("Gênero sem tradução cadastrada.");
+                        }
+
+                        const mediaFormatada = Math.round(dados.media);
+
+                        informacao.textContent = dados.nomeMes;
+
+                        descricao.textContent =
+                            `PICO DE BUSCA EM ${generoTraduzido} · ` +
+                            `ÍNDICE MÉDIO DE ${mediaFormatada}/100`;
+
+                    })
+                    .catch(function (erro) {
+
+                        console.error("Erro na KPI de sazonalidade:", erro);
+
+                        informacao.textContent = "INDISPONÍVEL";
+
+                        descricao.textContent =
+                            erro.message || "NÃO FOI POSSÍVEL CALCULAR A SAZONALIDADE.";
+                    });
+            }
+
+
+            // ---------- KPI: Estabilidade do interesse ----------
+
+            document.addEventListener("DOMContentLoaded", function () {
+                plotarEstabilidadeInteresse();
+            });
+
+            function plotarEstabilidadeInteresse() {
+
+                const genero = (sessionStorage.getItem("AVALIACAO_GENERO") || "").trim();
+
+                const informacao = document.getElementById("estabilidadeInteresse");
+                const descricao = document.getElementById("descricaoEstabilidade");
+
+                if (!genero) {
+                    informacao.textContent = "INDISPONÍVEL";
+                    descricao.textContent = "GÊNERO NÃO INFORMADO PARA A AVALIAÇÃO";
+                    console.error("KPI de estabilidade não executada: AVALIACAO_GENERO ausente ou vazio.");
+                    return;
+                }
+
+                informacao.textContent = "CARREGANDO...";
+                descricao.textContent = "CALCULANDO ESTABILIDADE DO INTERESSE";
+
+                fetch(`/sazonalidade/estabilidade/${encodeURIComponent(genero)}`)
+                    .then(function (resposta) {
+
+                        return resposta.json().then(function (dados) {
+
+                            if (!resposta.ok || dados.erro) {
+                                throw new Error(
+                                    dados.mensagem || "Erro ao consultar estabilidade."
+                                );
+                            }
+
+                            return dados;
+                        });
+                    })
+                    .then(function (dados) {
+
+                        const percentual = Math.round(dados.percentualAcimaMediana);
+
+                        informacao.textContent = dados.classificacao;
+
+                        descricao.textContent =
+                            `${dados.nomeMes} REGISTRA PICO ${percentual}% ACIMA DA MEDIANA DOS 12 MESES`;
+
+                    })
+                    .catch(function (erro) {
+
+                        console.error("Erro na KPI de estabilidade:", erro);
+
+                        informacao.textContent = "INDISPONÍVEL";
+
+                        descricao.textContent =
+                            erro.message || "NÃO FOI POSSÍVEL CALCULAR A ESTABILIDADE.";
+                    });
+            }
 
         </script>
     </main>
