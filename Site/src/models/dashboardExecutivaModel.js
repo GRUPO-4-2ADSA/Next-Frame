@@ -1,7 +1,18 @@
 let database = require("../database/config");
 
 
-let FILTRO_GENERO = "FIND_IN_SET(?, REPLACE(generos, ', ', ','))";
+
+let FILTRO_GENERO = `
+    FIND_IN_SET(
+        LOWER(TRIM(?)),
+        REGEXP_REPLACE(
+            TRIM(LOWER(generos)),
+            '[[:space:]]*,[[:space:]]*',
+            ','
+        )
+    ) > 0
+`;
+
 
 function buscarPerfilPorUsuario(idUsuario) {
     let instrucao = `
@@ -49,14 +60,6 @@ function listarFilmesDoRecorte(genero, orcamento) {
     return database.executar(instrucao, [genero, orcamento]);
 }
 
-module.exports = {
-    buscarPerfilPorUsuario,
-    contarFilmesRecorte,
-    listarRetornosDoGenero,
-    listarFilmesDoRecorte
-};
-var database = require("../database/config");
-
 function roiMedianoPorPeriodo(genero, primeiroAno, ultimoAno) {
     // O ROI armazenado é percentual. O gráfico exibe receita/orçamento em múltiplos.
     var instrucaoSql = `
@@ -89,4 +92,9 @@ function roiMedianoPorPeriodo(genero, primeiroAno, ultimoAno) {
 }
 
 module.exports = {
-    roiMedianoPorPeriodo};
+    buscarPerfilPorUsuario,
+    contarFilmesRecorte,
+    listarRetornosDoGenero,
+    listarFilmesDoRecorte,
+    roiMedianoPorPeriodo
+};

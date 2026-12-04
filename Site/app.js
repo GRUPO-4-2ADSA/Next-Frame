@@ -18,7 +18,6 @@ var analiseHistoricaRouter = require("./src/routes/analiseHistorica");
 var dashboardExecutivaRouter = require("./src/routes/dashboardExecutiva");
 var avaliacaoRouter = require("./src/routes/avaliacao")
 var riscoRouter = require("./src/routes/risco")
-var dashboardExecutivaRouter = require("./src/routes/dashboardExecutiva");
 var recorteRouter = require("./src/routes/recorte")
 
 var PORTA_APP = process.env.APP_PORT;

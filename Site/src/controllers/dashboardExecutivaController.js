@@ -96,6 +96,9 @@ function kpiRoiMediano(req, res) {
                 roiMedianoPct: Math.round((medianaRecorte - 1) * 100),
                 roiMedianoGeneroPct: Math.round((medianaGenero - 1) * 100),
                 diferencaPct: Math.round(Math.abs(diferencaPct)),
+                diferencaPctPrecisa: Number.isFinite(diferencaPct)
+                    ? Number(Math.abs(diferencaPct).toFixed(1))
+                    : null,
                 posicao: diferencaPct >= 0 ? "ACIMA" : "ABAIXO"
             });
         })
@@ -187,14 +190,6 @@ function graficoDispersao(req, res) {
             res.status(500).json({ erro: "Erro ao montar o gráfico de dispersão." });
         });
 }
-
-module.exports = {
-    kpiRisco,
-    kpiRoiMediano,
-    graficoDispersao
-};
-var dashboardExecutivaModel = require("../models/dashboardExecutivaModel");
-
 async function roiMedianoPorPeriodo(req, res) {
     var periodo = req.query.periodo ?? "10";
     var genero = req.query.genero;
@@ -227,5 +222,10 @@ async function roiMedianoPorPeriodo(req, res) {
     }
 }
 
-module.exports = { 
-    roiMedianoPorPeriodo};
+module.exports = {
+    kpiRisco,
+    kpiRoiMediano,
+    graficoDispersao,
+    roiMedianoPorPeriodo
+};
+
