@@ -15,8 +15,9 @@ var path = require("path");
 var indexRouter = require("./src/routes/index");
 var usuarioRouter = require("./src/routes/usuarios");
 var analiseHistoricaRouter = require("./src/routes/analiseHistorica");
-var avaliacaoRouter = require("./src/routes/avaliacao")
-var riscoRouter = require("./src/routes/risco")
+var avaliacaoRouter = require("./src/routes/avaliacao");
+var riscoRouter = require("./src/routes/risco");
+var analiseOrcamentoRouter = require("./src/routes/analiseOrcamento");
 var recorteRouter = require("./src/routes/recorte")
 var dashboardExecutivaRouter = require("./src/routes/dashboardExecutiva");
 
@@ -37,6 +38,7 @@ app.use("/usuarios", usuarioRouter);
 app.use("/analise-historica", analiseHistoricaRouter);
 app.use("/avaliacao", avaliacaoRouter);
 app.use("/risco", riscoRouter);
+app.use("/analise-orcamento", analiseOrcamentoRouter);
 app.use("/recorte", recorteRouter);
 app.use("/dashboardExecutiva", dashboardExecutivaRouter);
 
