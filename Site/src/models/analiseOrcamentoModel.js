@@ -1,18 +1,25 @@
 
 var database = require("../database/config");
 
+var filtroGenero = `
+    FIND_IN_SET(
+        LOWER(TRIM(?)),
+        REGEXP_REPLACE(TRIM(LOWER(f.generos)), '[[:space:]]*,[[:space:]]*', ',')
+    ) > 0
+`;
+
 function buscarPerfilRisco(idUsuario) {
     var instrucaoSql = `
         SELECT
             e.perfil_risco
-        FROM Usuario u
-        INNER JOIN Empresa e
+        FROM usuario u
+        INNER JOIN empresa e
             ON u.id_empresa = e.id_empresa
-        WHERE u.id_usuario = ${idUsuario}
+        WHERE u.id_usuario = ?
         LIMIT 1;
     `;
 
-    return database.executar(instrucaoSql);
+    return database.executar(instrucaoSql, [idUsuario]);
 }
 
 function buscarFilmesPorOrcamento(orcamento, genero) {
@@ -40,22 +47,22 @@ function buscarFilmesPorOrcamento(orcamento, genero) {
             END) AS quantidadeNeutro
 
         FROM (
-            SELECT 'menos40' AS nome, ${orcamento * 0.6} AS orcamento
+            SELECT 'menos40' AS nome, ? AS orcamento
             UNION ALL
-            SELECT 'menos20', ${orcamento * 0.8}
+            SELECT 'menos20', ?
             UNION ALL
-            SELECT 'padrao', ${orcamento}
+            SELECT 'padrao', ?
             UNION ALL
-            SELECT 'mais20', ${orcamento * 1.2}
+            SELECT 'mais20', ?
             UNION ALL
-            SELECT 'mais40', ${orcamento * 1.4}
+            SELECT 'mais40', ?
         ) AS cenarios
 
         LEFT JOIN filme f
             ON f.orcamento BETWEEN
                 cenarios.orcamento * 0.9
                 AND cenarios.orcamento * 1.1
-            AND f.genero = '${genero}'
+            AND ${filtroGenero}
             AND f.orcamento IS NOT NULL
             AND f.receita IS NOT NULL
 
@@ -71,7 +78,7 @@ function buscarFilmesPorOrcamento(orcamento, genero) {
         );
     `;
 
-    return database.executar(instrucaoSql);
+    return database.executar(instrucaoSql, [orcamento * 0.6, orcamento * 0.8, orcamento, orcamento * 1.2, orcamento * 1.4, genero]);
 }
 
 function buscarFilmesSemelhantesMelhorCenario(orcamento, genero) {
@@ -81,16 +88,16 @@ function buscarFilmesSemelhantesMelhorCenario(orcamento, genero) {
             f.orcamento,
             f.receita
         FROM filme f
-        WHERE f.genero = '${genero}'
+        WHERE ${filtroGenero}
             AND f.orcamento BETWEEN
-                ${orcamento * 0.8}
-                AND ${orcamento * 1.2}
+                ?
+                AND ?
             AND f.orcamento > 0
             AND f.receita IS NOT NULL
             AND f.receita >= 0;
     `;
 
-    return database.executar(instrucaoSql);
+    return database.executar(instrucaoSql, [genero, orcamento * 0.8, orcamento * 1.2]);
 }
 
 function buscarFilmesPorGenero(genero) {
@@ -99,14 +106,14 @@ function buscarFilmesPorGenero(genero) {
             f.orcamento,
             f.receita
         FROM filme f
-        WHERE f.genero = '${genero}'
+        WHERE ${filtroGenero}
             AND f.orcamento IS NOT NULL
             AND f.orcamento > 0
             AND f.receita IS NOT NULL
             AND f.receita >= 0;
     `;
 
-    return database.executar(instrucaoSql);
+    return database.executar(instrucaoSql, [genero]);
 }
 
 function buscarDistribuicaoRoi(orcamento, genero) {
@@ -147,16 +154,16 @@ function buscarDistribuicaoRoi(orcamento, genero) {
 
         FROM filme f
 
-        WHERE f.genero = '${genero}'
+        WHERE ${filtroGenero}
             AND f.orcamento BETWEEN
-                ${orcamento * 0.8}
-                AND ${orcamento * 1.2}
+                ?
+                AND ?
             AND f.orcamento > 0
             AND f.receita IS NOT NULL
             AND f.receita >= 0;
     `;
 
-    return database.executar(instrucaoSql);
+    return database.executar(instrucaoSql, [genero, orcamento * 0.8, orcamento * 1.2]);
 }
 
 module.exports = {
