@@ -118,16 +118,16 @@
                     <span class="info-dica" tabindex="0"
                         data-dica="O QUE É: a receita do filme que fica no meio dos 87 semelhantes.&#10;COMO CALCULA: ordena as receitas do menor para o maior e pega a central.&#10;COMO LER: metade dos filmes faturou mais e metade menos. Compare com a receita desejada (US$ 40 mi): se a mediana está abaixo, a sua meta é mais ambiciosa que o típico.">i</span>
                     <h6 class="titulo-kpi">RECEITA MEDIANA NO RECORTE ANALISADO</h6>
-                    <h5 class="informacao-kpi">US$ 30 mi</h5>
-                    <h6 class="descricao-kpi">US$ 10 MI ABAIXO DA RECEITA DESEJADA (US$ 40 MI)</h6>
+                    <h5 class="informacao-kpi" id="infoKpiReceitaMediana"></h5>
+                    <h6 class="descricao-kpi" id="descricaoKpiReceitaMediana">US$ 10 MI ABAIXO DA RECEITA DESEJADA (US$ 40 MI)</h6>
                 </div>
 
                 <div class="box-kpi8">
                     <span class="info-dica" tabindex="0"
                         data-dica="O QUE É: a parcela dos filmes que chegou na sua meta de receita.&#10;COMO CALCULA: filmes com US$ 40 mi ou mais ÷ total de filmes semelhantes (26 ÷ 87 = 30%).&#10;COMO LER: quanto menor, mais difícil é a meta para esse recorte. É retrato do passado, não previsão.">i</span>
                     <h6 class="titulo-kpi">FILMES QUE ATINGIRAM A RECEITA DESEJADA</h6>
-                    <h5 class="informacao-kpi">30%</h5>
-                    <h6 class="descricao-kpi">26 DE 87 FILMES SEMELHANTES FATURARAM US$ 40 MI OU MAIS</h6>
+                    <h5 class="informacao-kpi" id="infoKpiReceitaAlvo"></h5>
+                    <h6 class="descricao-kpi" id="descricaoKpiReceitaAlvo">26 DE 87 FILMES SEMELHANTES FATURARAM US$ 40 MI OU MAIS</h6>
                 </div>
             </div>
         </div>
@@ -167,18 +167,38 @@
                     </div>
 
                     <div class="faixa-meta">
-                        <div class="faixa-meta-topo">
-                            <span>Alcançaram a receita desejada (US$ 40 mi)</span>
-                            <strong>30%</strong>
-                        </div>
-                        <div class="faixa-barra">
-                            <div class="faixa-preenchimento"></div>
-                        </div>
-                        <p>26 de 87 filmes semelhantes</p>
-                    </div>
+                   <div class="faixa-meta-topo">
+                <span id="textoFaixaReceita">Alcançaram a receita desejada (US$ 40 mi)</span>
+                <strong id="porcentagemFaixaReceita">30%</strong>
+                  </div>
+                 <div class="faixa-barra">
+                 <div class="faixa-preenchimento" id="preenchimentoFaixaReceita"></div>
+                </div>
+                   <p id="descricaoFaixaReceita">26 de 87 filmes semelhantes</p>
+                   </div>
                 </div>
             </div>
         </div>
+
+        <section class="box-linha" aria-labelledby="tituloRoiPeriodo">
+            <span class="info-dica" tabindex="0"
+                data-dica="Mediana anual do retorno dos filmes do gênero avaliado, em múltiplos do orçamento. 1X indica que a receita igualou o orçamento.">i</span>
+            <h3 class="titulo-grafico" id="tituloRoiPeriodo">ROI MEDIANO POR PERÍODO</h3>
+            <label>
+                Período nos últimos
+                <select id="filtroPeriodo">
+                    <option value="5">5 anos</option>
+                    <option value="10" selected>10 anos</option>
+                    <option value="15">15 anos</option>
+                    <option value="20">20 anos</option>
+                    <option value="25">25 anos</option>
+                </select>
+            </label>
+            <p id="statusRoiPeriodo" role="status" hidden></p>
+            <div class="area-linha">
+                <canvas id="graficoRoiPeriodo"></canvas>
+            </div>
+        </section>
 
         <!-- Rodapé -->
         <div class="rodape-dados">
@@ -597,6 +617,275 @@
                 carregarGraficoDispersao(genero, orcamento, receita);
             });
 
+        </script>
+        <script>
+            const filtroPeriodo = document.getElementById('filtroPeriodo');
+            const statusRoiPeriodo = document.getElementById('statusRoiPeriodo');
+            const generoAvaliacao = sessionStorage.getItem('AVALIACAO_GENERO');
+            const nomeGeneroAvaliacao = sessionStorage.getItem('AVALIACAO_GENERO_NOME') || generoAvaliacao;
+            if (generoAvaliacao) {
+                document.getElementById('tituloRoiPeriodo').textContent =
+                    'ROI MEDIANO DE ' + nomeGeneroAvaliacao.toLocaleUpperCase('pt-BR') + ' POR PERÍODO';
+            }
+            const formatarRoi = new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 2 });
+            const graficoRoiPeriodo = new Chart(document.getElementById('graficoRoiPeriodo'), {
+                type: 'line',
+                data: {
+                    labels: [],
+                    datasets: [{
+                        label: nomeGeneroAvaliacao || 'ROI mediano',
+                        data: [],
+                        borderColor: '#ff3030',
+                        backgroundColor: '#ff3030',
+                        borderWidth: 3,
+                        pointRadius: 4,
+                        pointHoverRadius: 6,
+                        tension: 0.35,
+                        spanGaps: false
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            callbacks: {
+                                label: ({ dataset, parsed }) => dataset.label + ' - ROI mediano: ' + formatarRoi.format(parsed.y) + 'X'
+                            }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            title: { display: true, text: 'PERÍODO', color: '#d8d2ce' },
+                            ticks: { color: '#d8d2ce' },
+                            grid: { color: 'rgba(255, 255, 255, 0.1)' }
+                        },
+                        y: {
+                            min: 0,
+                            title: { display: true, text: 'ROI', color: '#d8d2ce' },
+                            ticks: { color: '#d8d2ce', callback: valor => formatarRoi.format(valor) + 'X' },
+                            grid: { color: 'rgba(255, 255, 255, 0.1)' }
+                        }
+                    }
+                }
+            });
+
+            let requisicaoRoiPeriodo;
+
+            async function carregarRoiPeriodo() {
+                if (!generoAvaliacao) {
+                    statusRoiPeriodo.hidden = false;
+                    statusRoiPeriodo.textContent = 'Faça uma avaliação para consultar o ROI mediano do gênero escolhido.';
+                    return;
+                }
+
+                requisicaoRoiPeriodo?.abort();
+                const requisicao = new AbortController();
+                requisicaoRoiPeriodo = requisicao;
+                statusRoiPeriodo.hidden = false;
+                statusRoiPeriodo.textContent = 'Carregando ROI mediano…';
+                graficoRoiPeriodo.data.labels = [];
+                graficoRoiPeriodo.data.datasets[0].data = [];
+                graficoRoiPeriodo.update();
+
+                try {
+                    const parametros = new URLSearchParams({ periodo: filtroPeriodo.value, genero: generoAvaliacao });
+                    const resposta = await fetch('/dashboard-executiva/roi-mediano-por-periodo?' + parametros, {
+                        signal: requisicao.signal
+                    });
+                    if (!resposta.ok) throw new Error('Falha ao consultar o ROI mediano.');
+
+                    const dados = await resposta.json();
+                    if (requisicao.signal.aborted) return;
+
+                    graficoRoiPeriodo.data.labels = dados.map(({ ano }) => ano);
+                    graficoRoiPeriodo.data.datasets[0].data = dados.map(({ roi }) => roi);
+                    graficoRoiPeriodo.update();
+                    statusRoiPeriodo.hidden = dados.some(({ roi }) => roi !== null);
+                    statusRoiPeriodo.textContent = statusRoiPeriodo.hidden ? '' : 'Sem dados de ROI para este período.';
+                } catch (erro) {
+                    if (requisicao.signal.aborted) return;
+                    statusRoiPeriodo.textContent = 'Não foi possível carregar o ROI mediano.';
+                }
+            }
+
+            filtroPeriodo.addEventListener('change', carregarRoiPeriodo);
+            carregarRoiPeriodo();
+        </script>
+
+
+        <script>
+            // ---------- KPI: receita mediana no recorte analisado ----------
+            document.addEventListener("DOMContentLoaded", plotarKpiReceitaMediana);
+
+            function formatarMilhoes(valor) {
+                let milhoes = valor / 1000000;
+                return "US$ " + milhoes.toFixed(1).replace(".", ",") + " mi";
+            }
+
+            function plotarKpiReceitaMediana() {
+                let genero = sessionStorage.getItem("GENERO_USUARIO");
+                let orcamento = sessionStorage.getItem("ORCAMENTO_USUARIO");
+                let receita = sessionStorage.getItem("RECEITA_USUARIO");
+
+                if (genero == null || orcamento == null || receita == null) {
+                    infoKpiReceitaMediana.innerHTML = "--";
+                    descricaoKpiReceitaMediana.innerHTML = "FAÇA UMA NOVA AVALIAÇÃO PARA VER ESTE DADO";
+                    return;
+                }
+
+                fetch("/recorte/receita-mediana", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                        generoServer: genero,
+                        orcamentoServer: orcamento.replace(/\D/g, ""),
+                        receitaServer: receita
+                    })
+                })
+                    .then(function (resposta) {
+                        return resposta.json().then(function (dados) {
+                            return { ok: resposta.ok, dados: dados };
+                        });
+                    })
+                    .then(function (retorno) {
+                        if (!retorno.ok) {
+                            infoKpiReceitaMediana.innerHTML = "--";
+                            descricaoKpiReceitaMediana.innerHTML = retorno.dados.mensagem.toUpperCase();
+                            return;
+                        }
+
+                        let dados = retorno.dados;
+                        infoKpiReceitaMediana.innerHTML = formatarMilhoes(dados.receitaMediana);
+
+                        let textoDiferenca = formatarMilhoes(dados.diferenca);
+                        let textoDesejada = formatarMilhoes(dados.receitaDesejada);
+
+                        if (dados.situacao == "abaixo") {
+                            descricaoKpiReceitaMediana.innerHTML = textoDiferenca.toUpperCase() + " ABAIXO DA RECEITA DESEJADA (" + textoDesejada.toUpperCase() + ")";
+                        } else if (dados.situacao == "acima") {
+                            descricaoKpiReceitaMediana.innerHTML = textoDiferenca.toUpperCase() + " ACIMA DA RECEITA DESEJADA (" + textoDesejada.toUpperCase() + ")";
+                        } else {
+                            descricaoKpiReceitaMediana.innerHTML = "IGUAL À RECEITA DESEJADA (" + textoDesejada.toUpperCase() + ")";
+                        }
+                    })
+                    .catch(function (erro) {
+                        console.log("Erro ao buscar a receita mediana:", erro);
+                    });
+            }
+
+            // ---------- KPI: filmes que atingiram a receita desejada ----------
+document.addEventListener("DOMContentLoaded", plotarKpiReceitaAlvo);
+
+function plotarKpiReceitaAlvo() {
+    let genero = sessionStorage.getItem("GENERO_USUARIO");
+    let orcamento = sessionStorage.getItem("ORCAMENTO_USUARIO");
+    let receita = sessionStorage.getItem("RECEITA_USUARIO");
+
+    if (genero == null || orcamento == null || receita == null) {
+        infoKpiReceitaAlvo.innerHTML = "--";
+        descricaoKpiReceitaAlvo.innerHTML = "FAÇA UMA NOVA AVALIAÇÃO PARA VER ESTE DADO";
+        return;
+    }
+
+    fetch("/recorte/filmes-atingiram-receita", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+            generoServer: genero,
+            orcamentoServer: orcamento.replace(/\D/g, ""),
+            receitaServer: receita
+        })
+    })
+        .then(function (resposta) {
+            return resposta.json().then(function (dados) {
+                return { ok: resposta.ok, dados: dados };
+            });
+        })
+        .then(function (retorno) {
+            if (!retorno.ok) {
+                infoKpiReceitaAlvo.innerHTML = "--";
+                descricaoKpiReceitaAlvo.innerHTML = retorno.dados.mensagem.toUpperCase();
+                return;
+            }
+
+            let dados = retorno.dados;
+            let textoReceita = formatarMilhoes(dados.receitaDesejada);
+
+            // KPI
+            infoKpiReceitaAlvo.innerHTML = dados.porcentagem + "%";
+            descricaoKpiReceitaAlvo.innerHTML = dados.quantidadeAtingiram + " DE " + dados.quantidadeFilmes
+                + " FILMES SEMELHANTES FATURARAM " + textoReceita.toUpperCase() + " OU MAIS";
+
+            // faixa embaixo da rosca
+            textoFaixaReceita.innerHTML = "Alcançaram a receita desejada (" + textoReceita + ")";
+            porcentagemFaixaReceita.innerHTML = dados.porcentagem + "%";
+            preenchimentoFaixaReceita.style.width = dados.porcentagem + "%";
+            descricaoFaixaReceita.innerHTML = dados.quantidadeAtingiram + " de " + dados.quantidadeFilmes + " filmes semelhantes";
+
+            // dica (i) da KPI
+            let dicaKpi = document.querySelector(".box-kpi8 .info-dica");
+            dicaKpi.setAttribute("data-dica",
+                "O QUE É: a parcela dos filmes que chegou na sua meta de receita.\n"
+                + "COMO CALCULA: filmes com " + textoReceita + " ou mais ÷ total de filmes semelhantes ("
+                + dados.quantidadeAtingiram + " ÷ " + dados.quantidadeFilmes + " = " + dados.porcentagem + "%).\n"
+                + "COMO LER: quanto menor, mais difícil é a meta para esse recorte. É retrato do passado, não previsão.");
+
+            // dica (i) da rosca
+            let dicaRosca = document.querySelector(".box-grafico2 .info-dica");
+            dicaRosca.setAttribute("data-dica",
+                "O QUE É: como os " + dados.quantidadeFilmes + " filmes semelhantes se dividem entre superávit, neutro e déficit.\n"
+                + "COMO CALCULA: pelo ROI. Superávit é acima de +10%, neutro entre −10% e +10% e déficit abaixo de −10%. "
+                + "A barra de baixo mostra quantos chegaram a " + textoReceita + ".\n"
+                + "COMO LER: quanto maior a fatia amarela, melhor o histórico. Clique na legenda para ocultar uma faixa.");
+        })
+        .catch(function (erro) {
+            console.log("Erro ao buscar os filmes que atingiram a receita:", erro);
+        });
+}
+
+
+// ---------- Rosca: desempenho financeiro ----------
+document.addEventListener("DOMContentLoaded", plotarRoscaDesempenho);
+
+function plotarRoscaDesempenho() {
+    let genero = sessionStorage.getItem("GENERO_USUARIO");
+    let orcamento = sessionStorage.getItem("ORCAMENTO_USUARIO");
+
+    if (genero == null || orcamento == null) {
+        return;
+    }
+
+    fetch("/recorte/desempenho-financeiro", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+            generoServer: genero,
+            orcamentoServer: orcamento.replace(/\D/g, "")
+        })
+    })
+        .then(function (resposta) {
+            return resposta.json().then(function (dados) {
+                return { ok: resposta.ok, dados: dados };
+            });
+        })
+        .then(function (retorno) {
+            if (!retorno.ok) {
+                console.log(retorno.dados.mensagem);
+                return;
+            }
+
+            let dados = retorno.dados;
+            let grafico = Chart.getChart("graficoPizza");
+
+            grafico.data.datasets[0].data = [dados.deficit, dados.neutro, dados.superavit];
+            grafico.update();
+        })
+        .catch(function (erro) {
+            console.log("Erro ao buscar o desempenho financeiro:", erro);
+        });
+}
         </script>
     </main>
 </body>
