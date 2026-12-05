@@ -84,13 +84,13 @@ function buscarDadosComparativa(req, res) {
                     }
 
                     // Desconsidera filmes sem ROI ou gênero
-                    if (filme.roi == null || !filme.generos) return;
+                    if (filme.roi == null || !filme.genero) return;
 
                     var roi = Number(filme.roi);
                     if (!Number.isFinite(roi)) return;
 
                     // Separa os gêneros para o filme participar de cada um
-                    var listaGeneros = filme.generos.split(",");
+                    var listaGeneros = filme.genero.split(",");
                     var generosDoFilme = new Set();
 
                     listaGeneros.forEach(function (genero) {
