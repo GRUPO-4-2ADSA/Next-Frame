@@ -62,6 +62,92 @@ function buscarReceitaMediana(req, res) {
         });
 }
 
+
+function buscarFilmesQueAtingiramReceita(req, res) {
+    var genero = req.body.generoServer;
+    var orcamento = Number(req.body.orcamentoServer);
+    var receitaDesejada = Number(req.body.receitaServer);
+
+    if (genero == undefined || genero == "") {
+        return res.status(400).json({ mensagem: "O gênero está vazio!" });
+    }
+    if (!(orcamento > 0)) {
+        return res.status(400).json({ mensagem: "O orçamento é inválido!" });
+    }
+    if (!(receitaDesejada > 0)) {
+        return res.status(400).json({ mensagem: "A receita desejada é inválida!" });
+    }
+
+    recorteModel.buscarReceitasDoRecorte(genero, orcamento)
+        .then(function (receitas) {
+            if (receitas.length == 0) {
+                return res.status(404).json({
+                    mensagem: "Nenhum filme encontrado para esse recorte."
+                });
+            }
+
+            var quantidadeAtingiram = 0;
+
+            for (var i = 0; i < receitas.length; i++) {
+                if (Number(receitas[i].receita) >= receitaDesejada) {
+                    quantidadeAtingiram++;
+                }
+            }
+
+            var porcentagem = Math.round((quantidadeAtingiram / receitas.length) * 100);
+
+            res.status(200).json({
+                quantidadeFilmes: receitas.length,
+                quantidadeAtingiram: quantidadeAtingiram,
+                porcentagem: porcentagem,
+                receitaDesejada: receitaDesejada
+            });
+        })
+        .catch(function (erro) {
+            console.log(erro);
+            res.status(500).json({ mensagem: "Erro ao calcular os filmes que atingiram a receita." });
+        });
+}
+
+function buscarDesempenhoFinanceiro(req, res) {
+    var genero = req.body.generoServer;
+    var orcamento = Number(req.body.orcamentoServer);
+
+    if (genero == undefined || genero == "") {
+        return res.status(400).json({ mensagem: "O gênero está vazio!" });
+    }
+    if (!(orcamento > 0)) {
+        return res.status(400).json({ mensagem: "O orçamento é inválido!" });
+    }
+
+    recorteModel.buscarDesempenhoFinanceiro(genero, orcamento)
+        .then(function (resultado) {
+            var deficit = Number(resultado[0].deficit);
+            var neutro = Number(resultado[0].neutro);
+            var superavit = Number(resultado[0].superavit);
+            var quantidadeFilmes = deficit + neutro + superavit;
+
+            if (quantidadeFilmes == 0) {
+                return res.status(404).json({
+                    mensagem: "Nenhum filme encontrado para esse recorte."
+                });
+            }
+
+            res.status(200).json({
+                quantidadeFilmes: quantidadeFilmes,
+                deficit: deficit,
+                neutro: neutro,
+                superavit: superavit
+            });
+        })
+        .catch(function (erro) {
+            console.log(erro);
+            res.status(500).json({ mensagem: "Erro ao calcular o desempenho financeiro." });
+        });
+}
+
 module.exports = {
-    buscarReceitaMediana
+    buscarReceitaMediana,
+    buscarFilmesQueAtingiramReceita,
+    buscarDesempenhoFinanceiro
 };
