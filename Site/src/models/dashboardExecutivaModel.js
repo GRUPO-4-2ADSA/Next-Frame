@@ -1,7 +1,7 @@
 let database = require("../database/config");
 
 
-let FILTRO_GENERO = "FIND_IN_SET(?, REPLACE(generos, ', ', ','))";
+let FILTRO_GENERO = "FIND_IN_SET(?, REPLACE(genero, ', ', ','))";
 
 function buscarPerfilPorUsuario(idUsuario) {
     let instrucao = `

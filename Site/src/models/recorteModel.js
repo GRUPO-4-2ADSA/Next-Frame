@@ -6,7 +6,7 @@ function buscarReceitasDoRecorte(genero, orcamento) {
     var instrucaoSql = `
         SELECT receita
         FROM filme
-        WHERE LOWER(generos) LIKE ?
+        WHERE LOWER(genero) LIKE ?
             AND orcamento > 0
             AND orcamento <= ?
             AND receita > 0

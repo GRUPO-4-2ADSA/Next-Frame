@@ -38,7 +38,7 @@ function pesquisar(filtros) {
             .replace(/%/g, "=%")
             .replace(/_/g, "=_");
 
-        condicoes.push("LOWER(f.generos) LIKE ? ESCAPE '='");
+        condicoes.push("LOWER(f.genero) LIKE ? ESCAPE '='");
         parametros.push("%" + genero + "%");
     }
 
