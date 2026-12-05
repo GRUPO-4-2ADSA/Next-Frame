@@ -17,7 +17,9 @@ function salvarDash(req, res) {
         avaliacaoModel.salvarDash(idUsuario, orcamento, receita, genero)
             .then(
                 function (resultado) {
-                    res.json(resultado);
+                    res.status(200).json({
+                        idAvaliacao: resultado.insertId
+                    });
                 }
             ).catch(
                 function (erro) {
