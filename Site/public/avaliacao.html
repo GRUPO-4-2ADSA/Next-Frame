@@ -163,6 +163,10 @@
             return;
         }
 
+        sessionStorage.setItem("ORCAMENTO_USUARIO", iptOrcamento.value);
+        sessionStorage.setItem("RECEITA_USUARIO", receita);
+        sessionStorage.setItem("GENERO_USUARIO", genero);
+
         let cargo = sessionStorage.getItem("CARGO_USUARIO");
 
         fetch("/avaliacao/salvarDash", {
