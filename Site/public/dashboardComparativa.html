@@ -20,7 +20,7 @@
 
 </head>
 
-<body onload="plotarInfoUsuario()">
+<body onload="plotarInfoUsuario(); registrarLog(sessionStorage.getItem('ID_USUARIO'), 'PESQUISA_DASHBOARD_COMPARATIVA')">
 
     <!-- Navbar -->
     <div class="header">
@@ -214,7 +214,8 @@
 
         </div>
 
-        <script src="js/infoSessao.js"></script>
+        <script src="./js/registrarLog.js"></script>
+        <script src="./js/infoSessao.js"></script>
 
         <script>
             // ---------- Verificação do perfil do usuário ----------

@@ -22,7 +22,7 @@
     <script src="js/infoSessao.js" defer></script>
 </head>
 
-<body onload="plotarInfoUsuario()">
+<body onload="plotarInfoUsuario(); registrarLog(sessionStorage.getItem('ID_USUARIO'), 'PESQUISA_DASHBOARD_FINANCEIRA')">
 
     <div class="header">
         <div class="container-horizontal">
@@ -267,6 +267,8 @@
         </div>
 
     </main>
+
+    <script src="./js/registrarLog.js"></script>
 
     <script>
         // ---------- Botão Baixar: gera o PDF em página única ----------

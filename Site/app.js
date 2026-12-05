@@ -22,6 +22,7 @@ var recorteRouter = require("./src/routes/recorte")
 var dashboardExecutivaRouter = require("./src/routes/dashboardExecutiva");
 var dashboardComparativaRouter = require("./src/routes/dashboardComparativa");
 var sazonalidadeRouter = require("./src/routes/sazonalidade");
+var logServico = require("./src/routes/logServico");
 
 var PORTA_APP = process.env.APP_PORT;
 var HOST_APP = process.env.APP_HOST;
@@ -45,6 +46,7 @@ app.use("/recorte", recorteRouter);
 app.use("/dashboardExecutiva", dashboardExecutivaRouter);
 app.use("/dashboard-comparativa", dashboardComparativaRouter);
 app.use("/sazonalidade", sazonalidadeRouter);
+app.use("/log-servico", logServico);
 
 app.listen(PORTA_APP, function () {
     console.log(`

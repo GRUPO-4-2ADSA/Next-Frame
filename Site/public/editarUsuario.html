@@ -141,7 +141,8 @@
 
     </div>
 
-    <script src="js/infoSessao.js"></script>
+    <script src="./js/registrarLog.js"></script>
+    <script src="./js/infoSessao.js"></script>
 
     <script>
         var parametros = new URLSearchParams(window.location.search);
@@ -227,6 +228,10 @@
                                     throw new Error(
                                         resultado.mensagem || "Erro ao editar usuário."
                                     );
+                                }
+
+                                if (usuarioAtual.cargo != dados.cargoServer) {
+                                    registrarLog(sessionStorage.getItem("ID_USUARIO"), "ALTERACAO_CARGO");
                                 }
 
                                 return resultado;
