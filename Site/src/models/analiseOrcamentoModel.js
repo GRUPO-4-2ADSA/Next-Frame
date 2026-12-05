@@ -1,13 +1,6 @@
 
 var database = require("../database/config");
 
-var filtroGenero = `
-    FIND_IN_SET(
-        LOWER(TRIM(?)),
-        REGEXP_REPLACE(TRIM(LOWER(f.generos)), '[[:space:]]*,[[:space:]]*', ',')
-    ) > 0
-`;
-
 function buscarPerfilRisco(idUsuario) {
     var instrucaoSql = `
         SELECT
@@ -15,15 +8,14 @@ function buscarPerfilRisco(idUsuario) {
         FROM usuario u
         INNER JOIN empresa e
             ON u.id_empresa = e.id_empresa
-        WHERE u.id_usuario = ?
+        WHERE u.id_usuario = ${idUsuario}
         LIMIT 1;
     `;
 
-    return database.executar(instrucaoSql, [idUsuario]);
+    return database.executar(instrucaoSql);
 }
 
 function buscarFilmesPorOrcamento(orcamento, genero) {
-
     var instrucaoSql = `
         SELECT
             cenarios.nome,
@@ -32,37 +24,37 @@ function buscarFilmesPorOrcamento(orcamento, genero) {
             COUNT(f.id_filme) AS quantidadeFilmes,
 
             SUM(CASE
-                WHEN f.id_filme IS NOT NULL AND f.receita > f.orcamento THEN 1
+                WHEN f.receita > f.orcamento * 1.10 THEN 1
                 ELSE 0
             END) AS quantidadeSuperavit,
 
             SUM(CASE
-                WHEN f.id_filme IS NOT NULL AND f.receita < f.orcamento THEN 1
+                WHEN f.receita < f.orcamento * 0.90 THEN 1
                 ELSE 0
             END) AS quantidadeDeficit,
 
             SUM(CASE
-                WHEN f.id_filme IS NOT NULL AND f.receita = f.orcamento THEN 1
+                WHEN f.receita BETWEEN f.orcamento * 0.90 AND f.orcamento * 1.10 THEN 1
                 ELSE 0
             END) AS quantidadeNeutro
 
         FROM (
-            SELECT 'menos40' AS nome, ? AS orcamento
+            SELECT 'menos40' AS nome, ${orcamento * 0.6} AS orcamento
             UNION ALL
-            SELECT 'menos20', ?
+            SELECT 'menos20', ${orcamento * 0.8}
             UNION ALL
-            SELECT 'padrao', ?
+            SELECT 'padrao', ${orcamento}
             UNION ALL
-            SELECT 'mais20', ?
+            SELECT 'mais20', ${orcamento * 1.2}
             UNION ALL
-            SELECT 'mais40', ?
+            SELECT 'mais40', ${orcamento * 1.4}
         ) AS cenarios
 
         LEFT JOIN filme f
             ON f.orcamento BETWEEN
                 cenarios.orcamento * 0.9
                 AND cenarios.orcamento * 1.1
-            AND ${filtroGenero}
+            AND LOWER(f.genero) LIKE '%${genero}%'
             AND f.orcamento IS NOT NULL
             AND f.receita IS NOT NULL
 
@@ -78,7 +70,7 @@ function buscarFilmesPorOrcamento(orcamento, genero) {
         );
     `;
 
-    return database.executar(instrucaoSql, [orcamento * 0.6, orcamento * 0.8, orcamento, orcamento * 1.2, orcamento * 1.4, genero]);
+    return database.executar(instrucaoSql);
 }
 
 function buscarFilmesSemelhantesMelhorCenario(orcamento, genero) {
@@ -88,16 +80,16 @@ function buscarFilmesSemelhantesMelhorCenario(orcamento, genero) {
             f.orcamento,
             f.receita
         FROM filme f
-        WHERE ${filtroGenero}
+        WHERE LOWER(f.genero) LIKE '%${genero}%'
             AND f.orcamento BETWEEN
-                ?
-                AND ?
+                ${orcamento * 0.8}
+                AND ${orcamento * 1.2}
             AND f.orcamento > 0
             AND f.receita IS NOT NULL
             AND f.receita >= 0;
     `;
 
-    return database.executar(instrucaoSql, [genero, orcamento * 0.8, orcamento * 1.2]);
+    return database.executar(instrucaoSql);
 }
 
 function buscarFilmesPorGenero(genero) {
@@ -106,18 +98,17 @@ function buscarFilmesPorGenero(genero) {
             f.orcamento,
             f.receita
         FROM filme f
-        WHERE ${filtroGenero}
+        WHERE LOWER(f.genero) LIKE '%${genero}%'
             AND f.orcamento IS NOT NULL
             AND f.orcamento > 0
             AND f.receita IS NOT NULL
             AND f.receita >= 0;
     `;
 
-    return database.executar(instrucaoSql, [genero]);
+    return database.executar(instrucaoSql);
 }
 
 function buscarDistribuicaoRoi(orcamento, genero) {
-
     var instrucaoSql = `
         SELECT
             COUNT(*) AS quantidadeTotal,
@@ -154,16 +145,16 @@ function buscarDistribuicaoRoi(orcamento, genero) {
 
         FROM filme f
 
-        WHERE ${filtroGenero}
+        WHERE LOWER(f.genero) LIKE '%${genero}%'
             AND f.orcamento BETWEEN
-                ?
-                AND ?
+                ${orcamento * 0.8}
+                AND ${orcamento * 1.2}
             AND f.orcamento > 0
             AND f.receita IS NOT NULL
             AND f.receita >= 0;
     `;
 
-    return database.executar(instrucaoSql, [genero, orcamento * 0.8, orcamento * 1.2]);
+    return database.executar(instrucaoSql);
 }
 
 module.exports = {
