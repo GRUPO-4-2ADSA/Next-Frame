@@ -139,7 +139,8 @@
 
 </html>
 
-<script src="js/infoSessao.js"></script>
+<script src="./js/registrarLog.js"></script>
+<script src="./js/infoSessao.js"></script>
 
 <script>
 
@@ -163,6 +164,10 @@
             return;
         }
 
+        sessionStorage.setItem("ORCAMENTO_USUARIO", iptOrcamento.value);
+        sessionStorage.setItem("RECEITA_USUARIO", receita);
+        sessionStorage.setItem("GENERO_USUARIO", genero);
+
         let cargo = sessionStorage.getItem("CARGO_USUARIO");
 
         fetch("/avaliacao/salvarDash", {
@@ -178,8 +183,6 @@
             }),
         })
             .then(function (resposta) {
-                console.log("resposta: ", resposta);
-
                 if (resposta.ok) {
                     sessionStorage.setItem("ORCAMENTO_USUARIO", orcamento);
                     sessionStorage.setItem("AVALIACAO_RECEITA", receita);
@@ -200,6 +203,22 @@
                     }
                 } else {
                     throw "Houve um erro ao salvar os dados!";
+                }
+            })
+            .then(function (dados) {
+                
+                sessionStorage.setItem("ID_AVALIACAO", dados.idAvaliacao);
+                sessionStorage.setItem("ORCAMENTO_USUARIO", orcamento);
+                sessionStorage.setItem("AVALIACAO_RECEITA", receita);
+                sessionStorage.setItem("AVALIACAO_GENERO", genero);
+                sessionStorage.setItem("AVALIACAO_GENERO_NOME", inputGenero.value);
+
+                if (cargo === "Produtor Executivo" || cargo === "Gestor") {
+                    window.location.href = "dashboardExecutiva.html";
+                } else if (cargo === "Produtor Financeiro") {
+                    window.location.href = "dashboardFinanceira.html";
+                } else {
+                    alert("Cargo não identificado.");
                 }
             })
             .catch(function (resposta) {

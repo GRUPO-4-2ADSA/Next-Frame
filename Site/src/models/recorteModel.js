@@ -1,4 +1,3 @@
-
 var database = require("../database/config");
 
 var FILTRO_GENERO = `

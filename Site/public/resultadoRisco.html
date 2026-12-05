@@ -216,7 +216,8 @@
         </div>
     </div>
 
-    <script src="js/infoSessao.js"></script>
+    <script src="./js/registrarLog.js"></script>
+    <script src="./js/infoSessao.js"></script>
 
     <script>
 
@@ -393,6 +394,8 @@
                 document.getElementById("resumoClassificacao").textContent = perfil.perfil;
 
                 document.getElementById("confirmacaoPerfil").hidden = false;
+
+                registrarLog(sessionStorage.getItem("ID_USUARIO"), "NOVO_PERFIL_RISCO");
 
             } catch (erro) {
 

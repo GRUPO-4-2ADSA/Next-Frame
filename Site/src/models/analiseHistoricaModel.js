@@ -38,7 +38,7 @@ function pesquisar(filtros) {
             .replace(/%/g, "=%")
             .replace(/_/g, "=_");
 
-        condicoes.push("LOWER(f.generos) LIKE ? ESCAPE '='");
+        condicoes.push("LOWER(f.genero) LIKE ? ESCAPE '='");
         parametros.push("%" + genero + "%");
     }
 
@@ -51,7 +51,7 @@ function pesquisar(filtros) {
         SELECT
             f.id_filme AS id,
             f.titulo,
-            f.generos AS genero,
+            f.genero AS genero,
             f.orcamento,
             f.receita AS bilheteria,
             f.produtoras,
