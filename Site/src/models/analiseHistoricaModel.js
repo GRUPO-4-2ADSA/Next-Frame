@@ -51,7 +51,7 @@ function pesquisar(filtros) {
         SELECT
             f.id_filme AS id,
             f.titulo,
-            f.generos AS genero,
+            f.genero AS genero,
             f.orcamento,
             f.receita AS bilheteria,
             f.produtoras,

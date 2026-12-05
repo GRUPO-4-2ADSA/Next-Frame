@@ -14,7 +14,7 @@
 </head>
 <script src="js/perfilRiscoHeader.js"></script>
 
-<body onload="plotarInfoUsuario()">
+<body onload="plotarInfoUsuario(); registrarLog(sessionStorage.getItem('ID_USUARIO'), 'PESQUISA_FILME')">
 
     <div class="header">
         <div class="container-horizontal">
@@ -203,7 +203,8 @@
 
     </div>
 
-    <script src="js/infoSessao.js"></script>
+    <script src="./js/registrarLog.js"></script>
+    <script src="./js/infoSessao.js"></script>
 
     <script>
         document.addEventListener("DOMContentLoaded", listarFilmes);

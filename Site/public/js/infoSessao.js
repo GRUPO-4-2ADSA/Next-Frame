@@ -1,4 +1,4 @@
-function plotarInfoUsuario() {
+window.plotarInfoUsuario = function () {
     let email = sessionStorage.EMAIL_USUARIO;
     let nome = sessionStorage.NOME_USUARIO;
 
@@ -30,7 +30,11 @@ function plotarInfoUsuario() {
     } 
 }
 
-function sair() {
+window.sair = async function () {
+    var idUsuario = sessionStorage.getItem("ID_USUARIO");
+
+    await registrarLog(idUsuario, "LOGOUT");
+
     sessionStorage.clear();
     window.location = "../index.html";
-}
+};
