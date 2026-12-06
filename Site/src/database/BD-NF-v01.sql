@@ -81,7 +81,7 @@ CREATE TABLE filme (
     receita BIGINT,
     roi DOUBLE,
     descricao TEXT,
-    produtoras VARCHAR(255),
+    produtoras TEXT,
     idioma VARCHAR(20),
     data_lanc DATE
 );
