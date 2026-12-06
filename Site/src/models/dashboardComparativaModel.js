@@ -7,7 +7,7 @@ function buscarAvaliacao(idAvaliacao, idUsuario) {
             orcamento,
             receita,
             genero
-        FROM HistoricoAvaliacao
+        FROM historicoAvaliacao
         WHERE id_historico = ?
         AND id_usuario = ?;
     `;

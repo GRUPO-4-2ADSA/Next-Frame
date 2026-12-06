@@ -37,7 +37,7 @@ CREATE TABLE usuario (
         )
     ),
 
-    FOREIGN KEY (id_empresa) REFERENCES Empresa(id_empresa)
+    FOREIGN KEY (id_empresa) REFERENCES empresa(id_empresa)
 );
 
 CREATE TABLE log_servico (
@@ -49,7 +49,7 @@ CREATE TABLE log_servico (
 
     CONSTRAINT fk_log_servico_usuario
         FOREIGN KEY (id_usuario)
-        REFERENCES Usuario(id_usuario)
+        REFERENCES usuario(id_usuario)
 );
 
 CREATE TABLE log_carga (
