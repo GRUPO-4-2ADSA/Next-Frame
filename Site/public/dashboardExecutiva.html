@@ -654,23 +654,17 @@
                         console.log(erro);
                     });
             }
-
+            
             function carregarKpiRoiMediano(genero, orcamento) {
-
-                const orcamentoLimpo = String(orcamento).replace(/\D/g, "");
-
-                const parametros = new URLSearchParams({
-                    genero: genero,
-                    orcamento: orcamentoLimpo
-                });
-
-                let url = `/dashboardExecutiva/kpi-roi-mediano?${parametros.toString()}`;
-
+                let url = `/dashboardExecutiva/kpi-roi-mediano?genero=${encodeURIComponent(genero)}&orcamento=${orcamento}`;
 
                 fetch(url)
                     .then(function (resposta) { return resposta.json(); })
                     .then(function (dados) {
-                        if (dados.erro) throw new Error(dados.erro);
+                        if (dados.erro) {
+                            console.log(dados.erro);
+                            return;
+                        }
 
                         if (dados.semDados) {
                             document.getElementById("kpiRoiMedianoValor").innerText = "--";
@@ -679,25 +673,14 @@
                             return;
                         }
 
+                        let diferenca = Math.abs(dados.roiMedianoGeneroPct - dados.roiMedianoPct);
+                        let posicao = dados.roiMedianoPct >= dados.roiMedianoGeneroPct ? "ACIMA" : "ABAIXO";
+
                         document.getElementById("kpiRoiMedianoValor").innerText = `${dados.roiMedianoPct}%`;
-                        const diferenca = dados.diferencaPctPrecisa;
-                        let comparacao = "COMPARAÇÃO RELATIVA INDISPONÍVEL";
-                        if (diferenca === 0) {
-                            comparacao = "PRATICAMENTE IGUAL À MEDIANA GERAL DO GÊNERO";
-                        } else if (Number.isFinite(diferenca)) {
-                            const diferencaFormatada = diferenca.toLocaleString('pt-BR', {
-                                minimumFractionDigits: 1,
-                                maximumFractionDigits: 1
-                            });
-                            comparacao = `${diferencaFormatada}% ${dados.posicao} DA MEDIANA GERAL DO GÊNERO`;
-                        }
                         document.getElementById("kpiRoiMedianoDescricao").innerText =
-                            `${comparacao} (ROI ${dados.roiMedianoGeneroPct}%)`;
+                            `${diferenca}% ${posicao} DA MEDIANA GERAL DO GÊNERO (ROI ${dados.roiMedianoGeneroPct}%)`;
                     })
-                    .catch(function (erro) {
-                        document.getElementById("kpiRoiMedianoDescricao").textContent = "Não foi possível carregar o ROI mediano.";
-                        console.log(erro);
-                    });
+                    .catch(function (erro) { console.log(erro); });
             }
 
             // ---------- Carregamento da página (único ponto de entrada) ----------
@@ -740,10 +723,26 @@
             // ---------- KPI: receita mediana no recorte analisado ----------
             document.addEventListener("DOMContentLoaded", plotarKpiReceitaMediana);
 
-            function formatarMilhoes(valor) {
-                let milhoes = valor / 1000000;
-                return "US$ " + milhoes.toFixed(1).replace(".", ",") + " mi";
-            }
+        function formatarMilhoes(valor) {
+    let numero = Number(valor);
+    if (!Number.isFinite(numero)) {
+        return "--";
+    }
+
+    let sinal = "";
+    if (numero < 0) {
+        sinal = "-";
+        numero = Math.abs(numero);
+    }
+
+    if (numero >= 1000000000) {
+        let bilhoes = numero / 1000000000;
+        return sinal + "US$ " + bilhoes.toFixed(1).replace(".", ",") + " bi";
+    }
+
+    let milhoes = numero / 1000000;
+    return sinal + "US$ " + milhoes.toFixed(1).replace(".", ",") + " mi";
+}
 
             function plotarKpiReceitaMediana() {
                 let genero = sessionStorage.getItem("AVALIACAO_GENERO");
