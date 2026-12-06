@@ -2,7 +2,7 @@
 CREATE DATABASE IF NOT EXISTS next_frame;
 USE next_frame;
 
-CREATE TABLE Empresa (
+CREATE TABLE empresa (
     id_empresa INT AUTO_INCREMENT PRIMARY KEY,
     nome VARCHAR(100) NOT NULL,
     razao_social VARCHAR(150) NOT NULL,
@@ -17,7 +17,7 @@ CREATE TABLE Empresa (
     )
 );
 
-CREATE TABLE Usuario (
+CREATE TABLE usuario (
     id_usuario INT AUTO_INCREMENT PRIMARY KEY,
     id_empresa INT NOT NULL,
     nome VARCHAR(100) NOT NULL,
@@ -32,7 +32,6 @@ CREATE TABLE Usuario (
     CONSTRAINT chk_cargo CHECK (
         cargo IN (
             'Gestor',
-            'Analista',
             'Produtor Executivo',
             'Analista Financeiro'
         )
@@ -86,8 +85,6 @@ CREATE TABLE filme (
     idioma VARCHAR(20),
     data_lanc DATE
 );
-
-
 
 CREATE TABLE historicoAvaliacao (
 	id_historico 	INT AUTO_INCREMENT PRIMARY KEY,

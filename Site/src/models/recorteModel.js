@@ -4,7 +4,7 @@ var FILTRO_GENERO = `
     FIND_IN_SET(
         LOWER(TRIM(?)),
         REGEXP_REPLACE(
-            TRIM(LOWER(generos)),
+            TRIM(LOWER(genero)),
             '[[:space:]]*,[[:space:]]*',
             ','
         )

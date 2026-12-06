@@ -20,7 +20,8 @@
 
 </head>
 
-<body onload="plotarInfoUsuario(); registrarLog(sessionStorage.getItem('ID_USUARIO'), 'PESQUISA_DASHBOARD_COMPARATIVA', 'Consultou a dashboard comparativa')">
+<body
+    onload="plotarInfoUsuario(); registrarLog(sessionStorage.getItem('ID_USUARIO'), 'PESQUISA_DASHBOARD_COMPARATIVA', 'Consultou a dashboard comparativa')">
 
     <!-- Navbar -->
     <div class="header">
@@ -76,6 +77,8 @@
                 <a class="botao-acao" href="avaliacao.html">NOVA AVALIAÇÃO</a>
                 <a class="botao-acao menu-gerenciamento" style="display: none;"
                     href="dashboardFinanceira.html">DASHBOARD FINANCEIRA</a>
+                <a class="botao-acao botao-dashboard-executiva" style="display: none;"
+                    href="dashboardExecutiva.html">DASHBOARD EXECUTIVA</a>
 
                 <button type="button" class="filtros-aplicados" id="filtrosBotao" onclick="alternarFiltros()">
                     <div class="filtros-texto">
@@ -218,6 +221,9 @@
         <script src="./js/infoSessao.js"></script>
 
         <script>
+
+            var cargo = sessionStorage.getItem("CARGO_USUARIO");
+
             // ---------- Verificação do perfil do usuário ----------
             document.addEventListener("DOMContentLoaded", function () {
                 let cargo = sessionStorage.getItem("CARGO_USUARIO");
@@ -228,6 +234,10 @@
                     }
                 }
             });
+
+            if (cargo === "Gestor" || cargo === "Produtor Executivo") {
+                document.querySelector(".botao-dashboard-executiva").style.display = "inline-flex";
+            }
 
             // ---------- Botão Ver filtros: Alternar entre aberto e fechado ----------
             function alternarFiltros() {

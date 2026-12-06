@@ -6,7 +6,7 @@ let FILTRO_GENERO = `
     FIND_IN_SET(
         LOWER(TRIM(?)),
         REGEXP_REPLACE(
-            TRIM(LOWER(generos)),
+            TRIM(LOWER(genero)),
             '[[:space:]]*,[[:space:]]*',
             ','
         )
@@ -74,7 +74,7 @@ function roiMedianoPorPeriodo(genero, primeiroAno, ultimoAno) {
               AND roi IS NOT NULL
               AND FIND_IN_SET(
                   LOWER(?),
-                  REGEXP_REPLACE(TRIM(LOWER(generos)), '[[:space:]]*,[[:space:]]*', ',')
+                  REGEXP_REPLACE(TRIM(LOWER(genero)), '[[:space:]]*,[[:space:]]*', ',')
               ) > 0
         )
         SELECT ano, 1 + AVG(roi) / 100 AS roi

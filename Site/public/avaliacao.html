@@ -183,30 +183,13 @@
             }),
         })
             .then(function (resposta) {
-                if (resposta.ok) {
-                    sessionStorage.setItem("ORCAMENTO_USUARIO", orcamento);
-                    sessionStorage.setItem("AVALIACAO_RECEITA", receita);
-                    sessionStorage.setItem("AVALIACAO_GENERO", genero);
-                    sessionStorage.setItem("AVALIACAO_GENERO_NOME", inputGenero.value);
-
-                    if (cargo === "Produtor Executivo" || cargo === "Gestor") {
-                        sessionStorage.setItem("AVALIACAO_GENERO", genero);
-                        sessionStorage.setItem("AVALIACAO_GENERO_NOME", pegarNomePortugues(genero));
-                            sessionStorage.setItem("ORCAMENTO_USUARIO", iptOrcamento.value);
-                            sessionStorage.setItem("RECEITA_USUARIO", receita);
-                            sessionStorage.setItem("GENERO_USUARIO", genero);
-                        window.location.href = "dashboardExecutiva.html";
-                    } else if (cargo === "Produtor Financeiro") {
-                        window.location.href = "dashboardFinanceira.html";
-                    } else {
-                        alert("Cargo não identificado.");
-                    }
-                } else {
-                    throw "Houve um erro ao salvar os dados!";
+                if (!resposta.ok) {
+                    throw new Error("Houve um erro ao salvar os dados!");
                 }
+
+                return resposta.json();
             })
             .then(function (dados) {
-                
                 sessionStorage.setItem("ID_AVALIACAO", dados.idAvaliacao);
                 sessionStorage.setItem("ORCAMENTO_USUARIO", orcamento);
                 sessionStorage.setItem("AVALIACAO_RECEITA", receita);
@@ -215,20 +198,23 @@
 
                 if (cargo === "Produtor Executivo" || cargo === "Gestor") {
                     window.location.href = "dashboardExecutiva.html";
-                } else if (cargo === "Produtor Financeiro") {
+                } else if (cargo === "Analista Financeiro") {
                     window.location.href = "dashboardFinanceira.html";
                 } else {
                     alert("Cargo não identificado.");
                 }
             })
-            .catch(function (resposta) {
-                console.log(`#ERRO: ${resposta}`);
-                alert("Erro ao efetuar o cadastro")
+            .catch(function (erro) {
+                console.log(`#ERRO: ${erro}`);
+                alert("Erro ao efetuar o cadastro.");
             });
 
     }
 
     function buscarHistorico() {
+
+        console.log("ID_USUARIO:", sessionStorage.getItem("ID_USUARIO"));
+
         fetch("/avaliacao/buscarHistorico", {
             method: "POST",
             headers: {
@@ -238,18 +224,11 @@
                 idUsuarioServer: sessionStorage.getItem("ID_USUARIO")
             })
         }).then(function (resposta) {
-
             if (resposta.ok) {
-                resposta.json().then(json => {
+                resposta.json().then(function (json) {
                     plotarHistorico(json);
                 });
-
-            } else {
-                resposta.text().then(texto => {
-                    plotarHistorico(texto);
-                });
             }
-
         }).catch(function (erro) {
             console.log(erro);
         })
