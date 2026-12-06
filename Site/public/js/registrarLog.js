@@ -1,4 +1,4 @@
-function registrarLog(idUsuario, acao) {
+function registrarLog(idUsuario, acao, descricao) {
     fetch("/log-servico/registrar", {
         method: "POST",
         headers: {
@@ -6,7 +6,8 @@ function registrarLog(idUsuario, acao) {
         },
         body: JSON.stringify({
             idUsuarioServer: idUsuario,
-            acaoServer: acao
+            acaoServer: acao,
+            descricaoServer: descricao
         })
     })
     .then(function (resposta) {

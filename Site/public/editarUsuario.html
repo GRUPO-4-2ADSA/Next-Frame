@@ -231,7 +231,7 @@
                                 }
 
                                 if (usuarioAtual.cargo != dados.cargoServer) {
-                                    registrarLog(sessionStorage.getItem("ID_USUARIO"), "ALTERACAO_CARGO");
+                                    registrarLog(sessionStorage.getItem("ID_USUARIO"), "ALTERACAO_CARGO", "Gestor alterou o cargo de um usuário");
                                 }
 
                                 return resultado;

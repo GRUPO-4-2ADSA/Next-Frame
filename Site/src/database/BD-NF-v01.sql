@@ -42,10 +42,11 @@ CREATE TABLE Usuario (
 );
 
 CREATE TABLE log_servico (
-    id INT AUTO_INCREMENT PRIMARY KEY,
+    id_log INT AUTO_INCREMENT PRIMARY KEY,
     id_usuario INT NOT NULL,
-    acao VARCHAR(100) NOT NULL,
-    horario DATETIME NOT NULL,
+    tipo_atividade VARCHAR(100) NOT NULL,
+    descricao TEXT NOT NULL,
+    data_hora DATETIME NOT NULL,
 
     CONSTRAINT fk_log_servico_usuario
         FOREIGN KEY (id_usuario)

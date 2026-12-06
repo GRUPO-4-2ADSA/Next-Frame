@@ -34,7 +34,7 @@ function buscarFilmesPorOrcamento(orcamento, genero) {
             END) AS quantidadeDeficit,
 
             SUM(CASE
-                WHEN f.receita BETWEEN f.orcamento * 0.90 AND f.orcamento * 1.10 THEN 1
+                WHEN f.receita BETWEEN f.orcamento AND f.orcamento * 1.10 THEN 1
                 ELSE 0
             END) AS quantidadeNeutro
 

@@ -33,7 +33,7 @@ window.plotarInfoUsuario = function () {
 window.sair = async function () {
     var idUsuario = sessionStorage.getItem("ID_USUARIO");
 
-    await registrarLog(idUsuario, "LOGOUT");
+    await registrarLog(idUsuario, "LOGOUT", "Usuário saiu do sistema");
 
     sessionStorage.clear();
     window.location = "../index.html";

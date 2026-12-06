@@ -22,7 +22,7 @@
     <script src="js/infoSessao.js" defer></script>
 </head>
 
-<body onload="plotarInfoUsuario(); registrarLog(sessionStorage.getItem('ID_USUARIO'), 'PESQUISA_DASHBOARD_FINANCEIRA')">
+<body onload="plotarInfoUsuario(); registrarLog(sessionStorage.getItem('ID_USUARIO'), 'PESQUISA_DASHBOARD_FINANCEIRA', 'Consultou a dashboard financeira')">
 
     <div class="header">
         <div class="container-horizontal">
@@ -566,134 +566,108 @@
                     document.querySelector('.subtitulo-kpi').textContent = 'Contagem de filmes indisponível.';
                 });
         }
-    // ---------- Retorno financeiro por faixa de ROI ----------
+        // ---------- Retorno financeiro por faixa de ROI ----------
 
-    let faixasRetorno = [
-        'ROI < 1',
-        '1 ≤ ROI ≤ 1,5',
-        '1,5 < ROI ≤ 2',
-        'ROI > 2'
-    ];
+        let faixasRetorno = [
+            'ROI < 1',
+            '1 ≤ ROI ≤ 1,5',
+            '1,5 < ROI ≤ 2',
+            'ROI > 2'
+        ];
 
-    let cores = [
-        '#ff3030',
-        '#fff0a8',
-        '#ffdd55',
-        '#ffc400'
-    ];
+        let cores = [
+            '#ff3030',
+            '#fff0a8',
+            '#ffdd55',
+            '#ffc400'
+        ];
 
-    let porcentagemRetornoPositivo = 0;
+        let porcentagemRetornoPositivo = 0;
 
-    let pluginTextoCentro = {
-        id: 'textoCentro',
+        let pluginTextoCentro = {
+            id: 'textoCentro',
 
-        afterDatasetsDraw: function (chart) {
+            afterDatasetsDraw: function (chart) {
 
-            let arco = chart.getDatasetMeta(0).data[0];
+                let arco = chart.getDatasetMeta(0).data[0];
 
-            if (!arco) return;
+                if (!arco) return;
 
-            let ctx = chart.ctx;
+                let ctx = chart.ctx;
 
-            ctx.save();
+                ctx.save();
 
-            ctx.textAlign = 'center';
-            ctx.textBaseline = 'middle';
-            ctx.fillStyle = '#ffffff';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillStyle = '#ffffff';
 
-            ctx.font = 'bold 28px Arial, sans-serif';
+                ctx.font = 'bold 28px Arial, sans-serif';
 
-            ctx.fillText(
-                porcentagemRetornoPositivo.toLocaleString('pt-BR') + '%',
-                arco.x,
-                arco.y - 8
-            );
+                ctx.fillText(
+                    porcentagemRetornoPositivo.toLocaleString('pt-BR') + '%',
+                    arco.x,
+                    arco.y - 8
+                );
 
-            ctx.fillStyle = '#d8d2ce';
-            ctx.font = '11px Arial, sans-serif';
+                ctx.fillStyle = '#d8d2ce';
+                ctx.font = '11px Arial, sans-serif';
 
-            ctx.fillText(
-                'orçamento recuperado',
-                arco.x,
-                arco.y + 16
-            );
+                ctx.fillText(
+                    'orçamento recuperado',
+                    arco.x,
+                    arco.y + 16
+                );
 
-            ctx.restore();
-        }
-    };
+                ctx.restore();
+            }
+        };
 
-    const ctxRosca = document.getElementById('graficoRosca');
+        const ctxRosca = document.getElementById('graficoRosca');
 
-    let graficoRosca = new Chart(ctxRosca, {
+        let graficoRosca = new Chart(ctxRosca, {
 
-        type: 'doughnut',
+            type: 'doughnut',
 
-        plugins: [
-            ChartDataLabels,
-            pluginTextoCentro
-        ],
+            plugins: [
+                ChartDataLabels,
+                pluginTextoCentro
+            ],
 
-        data: {
-            labels: faixasRetorno,
+            data: {
+                labels: faixasRetorno,
 
-            datasets: [{
-                data: [0, 0, 0, 0],
-                backgroundColor: cores,
-                borderWidth: 0
-            }]
-        },
+                datasets: [{
+                    data: [0, 0, 0, 0],
+                    backgroundColor: cores,
+                    borderWidth: 0
+                }]
+            },
 
-        options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            cutout: '65%',
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                cutout: '65%',
 
-            plugins: {
+                plugins: {
 
-                legend: {
-                    position: 'right',
-                    labels: {
-                        color: '#dce6f2',
-                        usePointStyle: true
-                    }
-                },
-
-                datalabels: {
-
-                    font: {
-                        weight: 'bold',
-                        size: 12
+                    legend: {
+                        position: 'right',
+                        labels: {
+                            color: '#dce6f2',
+                            usePointStyle: true
+                        }
                     },
 
-                    color: '#2a2624',
+                    datalabels: {
 
-                    formatter: function (valor, contexto) {
+                        font: {
+                            weight: 'bold',
+                            size: 12
+                        },
 
-                        let total = contexto.dataset.data.reduce(
-                            function (soma, quantidade) {
-                                return soma + quantidade;
-                            },
-                            0
-                        );
+                        color: '#2a2624',
 
-                        if (total === 0 || valor === 0) {
-                            return '';
-                        }
-
-                        return (
-                            (valor / total * 100)
-                                .toLocaleString('pt-BR', {
-                                    maximumFractionDigits: 1
-                                }) + '%'
-                        );
-                    }
-                },
-
-                tooltip: {
-
-                    callbacks: {
-
-                        label: function (contexto) {
+                        formatter: function (valor, contexto) {
 
                             let total = contexto.dataset.data.reduce(
                                 function (soma, quantidade) {
@@ -702,22 +676,48 @@
                                 0
                             );
 
-                            let quantidade = contexto.raw;
+                            if (total === 0 || valor === 0) {
+                                return '';
+                            }
 
-                            let porcentagem = total > 0
-                                ? (quantidade / total) * 100
-                                : 0;
+                            return (
+                                (valor / total * 100)
+                                    .toLocaleString('pt-BR', {
+                                        maximumFractionDigits: 1
+                                    }) + '%'
+                            );
+                        }
+                    },
 
-                            return contexto.label + ': ' +
-                                quantidade + ' filmes (' +
-                                porcentagem.toFixed(2).replace('.', ',') +
-                                '%)';
+                    tooltip: {
+
+                        callbacks: {
+
+                            label: function (contexto) {
+
+                                let total = contexto.dataset.data.reduce(
+                                    function (soma, quantidade) {
+                                        return soma + quantidade;
+                                    },
+                                    0
+                                );
+
+                                let quantidade = contexto.raw;
+
+                                let porcentagem = total > 0
+                                    ? (quantidade / total) * 100
+                                    : 0;
+
+                                return contexto.label + ': ' +
+                                    quantidade + ' filmes (' +
+                                    porcentagem.toFixed(2).replace('.', ',') +
+                                    '%)';
+                            }
                         }
                     }
                 }
             }
-        }
-    });
+        });
         // Inicia com 'melhor' por padrão
         let cenarioAtual = 'melhor';
         let kpiCenario = document.getElementById('kpiCenario');
@@ -743,21 +743,21 @@
                 }
             }
         }
-    // ---------- KPI de cenário: alternar pior / melhor ----------
-    let cenarios = {
-        pior: {
-            titulo: 'ROI no pior cenário (10% piores)',
-            valor: '—',
-            detalhe: 'AGUARDANDO ANÁLISE...',
-            dica: 'O QUE É: a média do retorno por dólar dos 10% piores filmes semelhantes.\nCOMO CALCULA: seleciona os 10% menores retornos por dólar entre os filmes do mesmo gênero e com orçamento dentro da margem de ±20%. Retorno por dólar = receita ÷ orçamento.\nCOMO LER: o valor representa quanto cada US$ 1 investido gerou em receita. Valores abaixo de 1x indicam que a receita foi inferior ao orçamento investido.'
-        },
-        melhor: {
-            titulo: 'ROI no melhor cenário (10% melhores)',
-            valor: '—',
-            detalhe: 'AGUARDANDO ANÁLISE...',
-            dica: 'O QUE É: a média do retorno por dólar dos 10% melhores filmes semelhantes.\nCOMO CALCULA: seleciona os 10% maiores retornos por dólar entre os filmes do mesmo gênero e com orçamento dentro da margem de ±20%. Retorno por dólar = receita ÷ orçamento.\nCOMO LER: o valor representa quanto cada US$ 1 investido gerou em receita. O texto abaixo compara com a mediana geral do gênero.'
-        }
-    };
+        // ---------- KPI de cenário: alternar pior / melhor ----------
+        let cenarios = {
+            pior: {
+                titulo: 'ROI no pior cenário (10% piores)',
+                valor: '—',
+                detalhe: 'AGUARDANDO ANÁLISE...',
+                dica: 'O QUE É: a média do retorno por dólar dos 10% piores filmes semelhantes.\nCOMO CALCULA: seleciona os 10% menores retornos por dólar entre os filmes do mesmo gênero e com orçamento dentro da margem de ±20%. Retorno por dólar = receita ÷ orçamento.\nCOMO LER: o valor representa quanto cada US$ 1 investido gerou em receita. Valores abaixo de 1x indicam que a receita foi inferior ao orçamento investido.'
+            },
+            melhor: {
+                titulo: 'ROI no melhor cenário (10% melhores)',
+                valor: '—',
+                detalhe: 'AGUARDANDO ANÁLISE...',
+                dica: 'O QUE É: a média do retorno por dólar dos 10% melhores filmes semelhantes.\nCOMO CALCULA: seleciona os 10% maiores retornos por dólar entre os filmes do mesmo gênero e com orçamento dentro da margem de ±20%. Retorno por dólar = receita ÷ orçamento.\nCOMO LER: o valor representa quanto cada US$ 1 investido gerou em receita. O texto abaixo compara com a mediana geral do gênero.'
+            }
+        };
         // Executa na abertura da página para renderizar os dados do melhor cenário
         mostrarCenario(cenarioAtual);
 
@@ -791,7 +791,7 @@
             let receita = sessionStorage.getItem("AVALIACAO_RECEITA");
             let genero = sessionStorage.getItem("AVALIACAO_GENERO");
             let idUsuario = sessionStorage.getItem("ID_USUARIO");
-                orcamento = (orcamento || '').replace(/\D/g, '');
+            orcamento = (orcamento || '').replace(/\D/g, '');
             if (!orcamento || !genero) {
                 window.location.href = "avaliacao.html";
                 return;
@@ -801,498 +801,499 @@
             carregarKpiRisco(idUsuario, genero, orcamento);
             carregarKpiRoiDolar(genero, orcamento);
             carregarGraficoDispersao(genero, orcamento, receita);
-                const generoNome = sessionStorage.getItem("AVALIACAO_GENERO_NOME") || genero;
-                document.querySelector(".filtros-detalhe").textContent = [
-                    "Gênero: " + generoNome,
-                    "Orçamento: US$ " + Number(orcamento).toLocaleString("pt-BR"),
-                    "Receita desejada: " + (receita ? "US$ " + Number(receita).toLocaleString("pt-BR") : "indisponível")
-                ].join(" · ");
-                plotarKpiReceitaMediana(genero, orcamento, receita);
-                buscarAnaliseOrcamento(idUsuario, genero, orcamento);
-            });
-function formatarMilhoes(valor) {
-    let milhoes = valor / 1000000;
-    return "US$ " + milhoes.toFixed(1).replace(".", ",") + " mi";
-}
-
-    function plotarKpiMelhorCenario(dados) {
-
-        if (!dados) {
-
-            cenarios.melhor.valor = "—";
-
-            cenarios.melhor.detalhe =
-                "DADOS INSUFICIENTES PARA CÁLCULO";
-
-            cenarios.melhor.dica =
-                "O QUE É: a média do retorno por dólar dos 10% melhores filmes semelhantes.\n" +
-                "COMO CALCULA: utiliza filmes do mesmo gênero e com orçamento dentro da margem de ±20%.\n" +
-                "COMO LER: não existem filmes válidos suficientes para realizar o cálculo.";
-
-        } else {
-
-            cenarios.melhor.valor = dados.valor;
-
-            cenarios.melhor.detalhe = dados.detalhe;
-
-            cenarios.melhor.dica =
-                "O QUE É: a média do retorno por dólar dos 10% melhores filmes semelhantes (cerca de " +
-                dados.quantidadeSelecionada + " de " +
-                dados.quantidadeFilmesValidos + ").\n" +
-
-                "COMO CALCULA: seleciona os 10% maiores retornos por dólar dos filmes do mesmo gênero e com orçamento dentro da margem de ±20%. " +
-                "Retorno por dólar = receita ÷ orçamento. A média é calculada somente sobre os filmes selecionados.\n" +
-
-                "COMO LER: " + dados.valor +
-                " significa que cada US$ 1 investido gerou US$ " +
-                dados.valor.replace("x", "") +
-                " em receita. O texto abaixo compara esse resultado com a mediana geral do gênero (" +
-                (dados.medianaFormatada || "indisponível") + ").";
+            const generoNome = sessionStorage.getItem("AVALIACAO_GENERO_NOME") || genero;
+            document.querySelector(".filtros-detalhe").textContent = [
+                "Gênero: " + generoNome,
+                "Orçamento: US$ " + Number(orcamento).toLocaleString("pt-BR"),
+                "Receita desejada: " + (receita ? "US$ " + Number(receita).toLocaleString("pt-BR") : "indisponível")
+            ].join(" · ");
+            plotarKpiReceitaMediana(genero, orcamento, receita);
+            buscarAnaliseOrcamento(idUsuario, genero, orcamento);
+        });
+        function formatarMilhoes(valor) {
+            let milhoes = valor / 1000000;
+            return "US$ " + milhoes.toFixed(1).replace(".", ",") + " mi";
         }
 
-        if (cenarioAtual === "melhor") {
-            mostrarCenario("melhor");
-        }
-    }
+        function plotarKpiMelhorCenario(dados) {
 
-    function plotarKpiPiorCenario(dados) {
+            if (!dados) {
 
-        if (!dados) {
+                cenarios.melhor.valor = "—";
 
-            cenarios.pior.valor = "—";
+                cenarios.melhor.detalhe =
+                    "DADOS INSUFICIENTES PARA CÁLCULO";
 
-            cenarios.pior.detalhe =
-                "DADOS INSUFICIENTES PARA CÁLCULO";
+                cenarios.melhor.dica =
+                    "O QUE É: a média do retorno por dólar dos 10% melhores filmes semelhantes.\n" +
+                    "COMO CALCULA: utiliza filmes do mesmo gênero e com orçamento dentro da margem de ±20%.\n" +
+                    "COMO LER: não existem filmes válidos suficientes para realizar o cálculo.";
 
-            cenarios.pior.dica =
-                "O QUE É: a média do retorno por dólar dos 10% piores filmes semelhantes.\n" +
-                "COMO CALCULA: utiliza filmes do mesmo gênero e com orçamento dentro da margem de ±20%.\n" +
-                "COMO LER: não existem filmes válidos suficientes para realizar o cálculo.";
+            } else {
 
-        } else {
+                cenarios.melhor.valor = dados.valor;
 
-            cenarios.pior.valor = dados.valor;
+                cenarios.melhor.detalhe = dados.detalhe;
 
-            cenarios.pior.detalhe = dados.detalhe;
+                cenarios.melhor.dica =
+                    "O QUE É: a média do retorno por dólar dos 10% melhores filmes semelhantes (cerca de " +
+                    dados.quantidadeSelecionada + " de " +
+                    dados.quantidadeFilmesValidos + ").\n" +
 
-            cenarios.pior.dica =
-                "O QUE É: a média do retorno por dólar dos 10% piores filmes semelhantes (cerca de " +
-                dados.quantidadeSelecionada + " de " +
-                dados.quantidadeFilmesValidos + ").\n" +
+                    "COMO CALCULA: seleciona os 10% maiores retornos por dólar dos filmes do mesmo gênero e com orçamento dentro da margem de ±20%. " +
+                    "Retorno por dólar = receita ÷ orçamento. A média é calculada somente sobre os filmes selecionados.\n" +
 
-                "COMO CALCULA: seleciona os 10% menores retornos por dólar dos filmes do mesmo gênero e com orçamento dentro da margem de ±20%. " +
-                "Retorno por dólar = receita ÷ orçamento. A média é calculada somente sobre os filmes selecionados.\n" +
+                    "COMO LER: " + dados.valor +
+                    " significa que cada US$ 1 investido gerou US$ " +
+                    dados.valor.replace("x", "") +
+                    " em receita. O texto abaixo compara esse resultado com a mediana geral do gênero (" +
+                    (dados.medianaFormatada || "indisponível") + ").";
+            }
 
-                "COMO LER: " + dados.valor +
-                " significa que cada US$ 1 investido gerou US$ " +
-                dados.valor.replace("x", "") +
-                " em receita. Valores abaixo de 1x indicam que a receita não recuperou integralmente o orçamento investido. " +
-                "O texto abaixo compara esse resultado com a mediana geral do gênero (" +
-                (dados.medianaFormatada || "indisponível") + ").";
-        }
-
-        if (cenarioAtual === "pior") {
-            mostrarCenario("pior");
-        }
-    }
-
-    // ---------- KPI de cenário: alternar pior / melhor ----------
-
-    var analiseOrcamento = {};
-    function buscarAnaliseOrcamento(idUsuario, genero, orcamento) {
-        idUsuario = Number(idUsuario);
-        orcamento = Number(orcamento);
-        if (!Number.isFinite(orcamento) || orcamento <= 0) {
-            console.log("Orçamento inválido ou não encontrado.");
-            return;
-        }
-
-        if (!genero || genero.trim() === "") {
-            console.log("Gênero não encontrado.");
-            return;
-        }
-
-        if (!Number.isInteger(idUsuario) || idUsuario <= 0) {
-            console.log("ID do usuário inválido ou não encontrado.");
-            return;
-        }
-
-        fetch("/analise-orcamento/analisar", {
-            method: "POST",
-
-            headers: {
-                "Content-Type": "application/json"
-            },
-
-            body: JSON.stringify({
-                orcamentoServer: orcamento,
-                generoServer: genero,
-                idUsuarioServer: idUsuario
-            })
-        })
-            .then(function (resposta) {
-
-                if (!resposta.ok) {
-                    throw new Error("Erro ao consultar análise de orçamento.");
-                }
-
-                return resposta.json();
-            })
-            .then(function (dados) {
-
-                analiseOrcamento = dados;
-
-                // Atualiza a linha e as barras do gráfico
-                plotarGraficoOrcamento();
-
-                // Atualiza a KPI do orçamento
-                plotarKpiMeuOrcamento(orcamento);
-
-                // Atualiza a KPI do melhor cenário
-                plotarKpiMelhorCenario(dados.roiMelhorCenario);
-
-                // Atualiza a KPI do pior cenário
-                plotarKpiPiorCenario(dados.roiPiorCenario);
-
-                // Atualiza a rosca de retorno financeiro
-                plotarGraficoRoi(dados.distribuicaoRoi);
-
-            })
-            .catch(function (erro) {
-                console.log("Erro na análise de orçamento:", erro);
-                const mensagem = "Não foi possível carregar a análise de orçamento.";
-                document.getElementById("textoIndicativoOrcamento").textContent = mensagem;
-                document.getElementById("quantidadeFilmesRoi").textContent = mensagem;
-                cenarios.pior.detalhe = mensagem;
-                cenarios.melhor.detalhe = mensagem;
-                mostrarCenario(cenarioAtual);
-            });
-    }
-    function plotarKpiMeuOrcamento(orcamento) {
-        document.getElementById("infoKpiMeuOrcamento").textContent =
-            "US$ " + Number(orcamento).toLocaleString("pt-BR");
-        const textoIndicativoOrcamento = document.getElementById("textoIndicativoOrcamento");
-        if (!analiseOrcamento.padrao || !analiseOrcamento.mais20) {
-            textoIndicativoOrcamento.innerHTML = "DADOS INSUFICIENTES PARA COMPARAÇÃO";
-            return;
-        }
-
-        let padrao = analiseOrcamento.padrao;
-        let mais20 = analiseOrcamento.mais20;
-
-        if (padrao.quantidadeFilmes === 0 || mais20.quantidadeFilmes === 0) {
-            textoIndicativoOrcamento.innerHTML = "DADOS INSUFICIENTES PARA COMPARAÇÃO";
-            return;
-        }
-
-        let diferenca = mais20.porcentagemSuperavit -
-            padrao.porcentagemSuperavit;
-
-        if (diferenca > 0) {
-            textoIndicativoOrcamento.innerHTML =
-                "FAIXA +20% COM MAIOR TAXA DE SUPERÁVIT (+" +
-                diferenca.toFixed(2).replace(".", ",") + " p.p.)";
-
-        } else if (diferenca < 0) {
-            textoIndicativoOrcamento.innerHTML =
-                "FAIXA +20% COM MENOR TAXA DE SUPERÁVIT (" +
-                diferenca.toFixed(2).replace(".", ",") + " p.p.)";
-
-        } else {
-            textoIndicativoOrcamento.innerHTML =
-                "MESMA TAXA DE SUPERÁVIT NA FAIXA +20% (0 p.p.)";
-        }
-
-        let dica = document.getElementById("dicaOrcamento");
-
-        dica.setAttribute("data-dica",
-            "Orçamento informado nos filtros.\n" +
-            "A diferença de " + Math.abs(diferenca).toFixed(2).replace(".", ",") +
-            " p.p. representa a variação na taxa de superávit entre a sua faixa (" +
-            padrao.porcentagemSuperavit.toFixed(2).replace(".", ",") + "%) e a faixa +20% (" +
-            mais20.porcentagemSuperavit.toFixed(2).replace(".", ",") + "%).\n" +
-            "Fórmula: " +
-            mais20.porcentagemSuperavit.toFixed(2).replace(".", ",") + "% − " +
-            padrao.porcentagemSuperavit.toFixed(2).replace(".", ",") + "% = " +
-            diferenca.toFixed(2).replace(".", ",") + " p.p.\n" +
-            "Base: gráfico de % de sucesso por faixa de orçamento."
-        );
-    }
-
-
-    // ---------- % de sucesso por faixa de orçamento ----------
-
-    var taxaMinimaRiscoMedio = null;
-
-    // Plugin para desenhar a linha conforme o perfil da empresa
-    let pluginLinhaPontaAPonta = {
-        id: 'linhaPontaAPonta',
-
-        afterDatasetsDraw: function (chart) {
-
-            if (!Number.isFinite(taxaMinimaRiscoMedio)) return;
-
-            let ctx = chart.ctx;
-            let chartArea = chart.chartArea;
-            let yScale = chart.scales.y;
-
-            let yPos = yScale.getPixelForValue(taxaMinimaRiscoMedio);
-
-            ctx.save();
-            ctx.beginPath();
-            ctx.setLineDash([4, 6]);
-            ctx.lineWidth = 2;
-            ctx.strokeStyle = '#ffffff';
-
-            ctx.moveTo(chartArea.left, yPos);
-            ctx.lineTo(chartArea.right, yPos);
-
-            ctx.stroke();
-            ctx.restore();
-        }
-    };
-
-    let graficoEmpilhado = new Chart(document.getElementById('graficoEmpilhado'), {
-        type: 'bar',
-
-        plugins: [
-            ChartDataLabels,
-            pluginLinhaPontaAPonta
-        ],
-
-        data: {
-            labels: [],
-
-            datasets: [
-                {
-                    label: 'Superávit',
-                    data: [],
-                    backgroundColor: '#ffc400',
-                    datalabels: {
-                        color: '#2a2624'
-                    }
-                },
-                {
-                    label: 'Neutro',
-                    data: [],
-                    backgroundColor: '#7d7d7d',
-                    datalabels: {
-                        anchor: 'end',
-                        align: 'start'
-                    }
-                },
-                {
-                    label: 'Déficit',
-                    data: [],
-                    backgroundColor: '#ff3030',
-                    borderRadius: {
-                        topLeft: 8,
-                        topRight: 8
-                    },
-                    borderSkipped: false
-                }
-            ]
-        },
-
-        options: {
-            responsive: true,
-            maintainAspectRatio: false,
-
-            scales: {
-                x: {
-                    stacked: true,
-                    grid: {
-                        display: false
-                    }
-                },
-
-                y: {
-                    stacked: true,
-                    min: 0,
-                    max: 100,
-
-                    grid: {
-                        color: 'rgba(255, 255, 255, 0.08)'
-                    },
-
-                    ticks: {
-                        stepSize: 20,
-
-                        callback: function (valor) {
-                            return valor + '%';
-                        }
-                    }
-                }
-            },
-
-            plugins: {
-                legend: {
-                    display: false
-                },
-
-                datalabels: {
-                    color: '#232222',
-
-                    font: {
-                        weight: 'bold',
-                        size: 14
-                    },
-
-                    formatter: function (value) {
-                        if (Number(value) === 0) {
-                            return '';
-                        }
-
-                        return value + '%';
-                    }
-                }
+            if (cenarioAtual === "melhor") {
+                mostrarCenario("melhor");
             }
         }
-    });
 
+        function plotarKpiPiorCenario(dados) {
 
-    // ---------- Atualizar gráfico com dados do MVC ----------
+            if (!dados) {
 
-    function plotarGraficoOrcamento() {
+                cenarios.pior.valor = "—";
 
-        let cenarios = [
-            { chave: 'menos40', legenda: '(-40%)' },
-            { chave: 'menos20', legenda: '(-20%)' },
-            { chave: 'padrao', legenda: '(sua faixa)' },
-            { chave: 'mais20', legenda: '(+20%)' },
-            { chave: 'mais40', legenda: '(+40%)' }
-        ];
+                cenarios.pior.detalhe =
+                    "DADOS INSUFICIENTES PARA CÁLCULO";
 
-        let faixasOrcamento = [];
-        let deficit = [];
-        let neutro = [];
-        let superavit = [];
+                cenarios.pior.dica =
+                    "O QUE É: a média do retorno por dólar dos 10% piores filmes semelhantes.\n" +
+                    "COMO CALCULA: utiliza filmes do mesmo gênero e com orçamento dentro da margem de ±20%.\n" +
+                    "COMO LER: não existem filmes válidos suficientes para realizar o cálculo.";
 
-        for (let i = 0; i < cenarios.length; i++) {
+            } else {
 
-            let cenario = analiseOrcamento[cenarios[i].chave];
+                cenarios.pior.valor = dados.valor;
 
-            if (!cenario) continue;
+                cenarios.pior.detalhe = dados.detalhe;
 
-            let orcamentoMilhoes = (cenario.orcamento / 1000000)
-                .toLocaleString('pt-BR', {
-                    maximumFractionDigits: 2
-                });
+                cenarios.pior.dica =
+                    "O QUE É: a média do retorno por dólar dos 10% piores filmes semelhantes (cerca de " +
+                    dados.quantidadeSelecionada + " de " +
+                    dados.quantidadeFilmesValidos + ").\n" +
 
-            faixasOrcamento.push([
-                'US$ ' + orcamentoMilhoes + ' mi',
-                cenarios[i].legenda
-            ]);
+                    "COMO CALCULA: seleciona os 10% menores retornos por dólar dos filmes do mesmo gênero e com orçamento dentro da margem de ±20%. " +
+                    "Retorno por dólar = receita ÷ orçamento. A média é calculada somente sobre os filmes selecionados.\n" +
 
-            deficit.push(cenario.porcentagemDeficit);
-            neutro.push(cenario.porcentagemNeutro);
-            superavit.push(cenario.porcentagemSuperavit);
+                    "COMO LER: " + dados.valor +
+                    " significa que cada US$ 1 investido gerou US$ " +
+                    dados.valor.replace("x", "") +
+                    " em receita. Valores abaixo de 1x indicam que a receita não recuperou integralmente o orçamento investido. " +
+                    "O texto abaixo compara esse resultado com a mediana geral do gênero (" +
+                    (dados.medianaFormatada || "indisponível") + ").";
+            }
+
+            if (cenarioAtual === "pior") {
+                mostrarCenario("pior");
+            }
         }
 
-        graficoEmpilhado.data.labels = faixasOrcamento;
+        // ---------- KPI de cenário: alternar pior / melhor ----------
 
-        graficoEmpilhado.data.datasets[0].data = superavit;
-        graficoEmpilhado.data.datasets[1].data = neutro;
-        graficoEmpilhado.data.datasets[2].data = deficit;
-
-        // Atualiza a linha conforme o perfil da empresa
-        taxaMinimaRiscoMedio = analiseOrcamento.taxaMinimaRiscoMedio;
-
-        graficoEmpilhado.update();
-    }
-
-    // Grafico RETORNO FINANCEIRO POR FAIXA DE ROI
-
-    function plotarGraficoRoi(dados) {
-
-        if (!dados) return;
-
-        let quantidadeTotal = Number(dados.quantidadeTotal) || 0;
-
-        let quantidadeRetornoPositivo =
-            Number(dados.quantidadeRetornoPositivo) || 0;
-
-        porcentagemRetornoPositivo =
-            Number(dados.porcentagemRetornoPositivo) || 0;
-
-        graficoRosca.data.datasets[0].data = dados.faixas;
-
-        graficoRosca.update();
-
-        document.getElementById(
-            'porcentagemRetornoPositivo'
-        ).textContent =
-            porcentagemRetornoPositivo
-                .toLocaleString('pt-BR') + '%';
-
-        document.getElementById(
-            'barraRetornoPositivo'
-        ).style.width = porcentagemRetornoPositivo + '%';
-
-        document.getElementById(
-            'quantidadeFilmesRoi'
-        ).textContent =
-            quantidadeRetornoPositivo +
-            ' de ' +
-            quantidadeTotal +
-            ' filmes semelhantes';
-
-        document.getElementById("dicaRoi").setAttribute(
-            "data-dica",
-            "O QUE É: como os " + quantidadeTotal +
-            " filmes do mesmo gênero e com orçamento dentro da margem de ±20% se dividem por faixa de retorno.\n" +
-            "COMO CALCULA: divide a receita pelo orçamento. O número central conta filmes com receita igual ou superior ao orçamento.\n" +
-            "COMO LER: quanto menor a parte vermelha, melhor. Clique na legenda para ocultar uma faixa."
-        );
-    }
-    function plotarKpiReceitaMediana(genero, orcamento, receita) {
-        const infoKpiReceitaMediana = document.getElementById("infoKpiReceitaMediana");
-        const descricaoKpiReceitaMediana = document.getElementById("descricaoKpiReceitaMediana");
-        if (!receita) {
-            descricaoKpiReceitaMediana.textContent = "Receita desejada indisponível.";
-            return;
-        }
-fetch("/recorte/receita-mediana", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-            generoServer: genero,
-            orcamentoServer: orcamento.replace(/\D/g, ""),
-            receitaServer: receita
-        })
-    })
-        .then(function (resposta) {
-            return resposta.json().then(function (dados) {
-                return { ok: resposta.ok, dados: dados };
-            });
-        })
-        .then(function (retorno) {
-            if (!retorno.ok) {
-                infoKpiReceitaMediana.innerHTML = "--";
-                descricaoKpiReceitaMediana.innerHTML = retorno.dados.mensagem.toUpperCase();
+        var analiseOrcamento = {};
+        function buscarAnaliseOrcamento(idUsuario, genero, orcamento) {
+            idUsuario = Number(idUsuario);
+            orcamento = Number(orcamento);
+            if (!Number.isFinite(orcamento) || orcamento <= 0) {
+                console.log("Orçamento inválido ou não encontrado.");
                 return;
             }
 
-            let dados = retorno.dados;
-            infoKpiReceitaMediana.innerHTML = formatarMilhoes(dados.receitaMediana);
-
-            let textoDiferenca = formatarMilhoes(dados.diferenca);
-            let textoDesejada = formatarMilhoes(dados.receitaDesejada);
-
-            if (dados.situacao == "abaixo") {
-                descricaoKpiReceitaMediana.innerHTML = textoDiferenca.toUpperCase() + " ABAIXO DA RECEITA DESEJADA (" + textoDesejada.toUpperCase() + ")";
-            } else if (dados.situacao == "acima") {
-                descricaoKpiReceitaMediana.innerHTML = textoDiferenca.toUpperCase() + " ACIMA DA RECEITA DESEJADA (" + textoDesejada.toUpperCase() + ")";
-            } else {
-                descricaoKpiReceitaMediana.innerHTML = "IGUAL À RECEITA DESEJADA (" + textoDesejada.toUpperCase() + ")";
+            if (!genero || genero.trim() === "") {
+                console.log("Gênero não encontrado.");
+                return;
             }
-        })
-        .catch(function (erro) {
-            descricaoKpiReceitaMediana.textContent = "Não foi possível carregar a receita mediana.";
-            console.log("Erro ao buscar a receita mediana:", erro);
-        });
-}
 
-</script>
+            if (!Number.isInteger(idUsuario) || idUsuario <= 0) {
+                console.log("ID do usuário inválido ou não encontrado.");
+                return;
+            }
+
+            fetch("/analise-orcamento/analisar", {
+                method: "POST",
+
+                headers: {
+                    "Content-Type": "application/json"
+                },
+
+                body: JSON.stringify({
+                    orcamentoServer: orcamento,
+                    generoServer: genero,
+                    idUsuarioServer: idUsuario
+                })
+            })
+                .then(function (resposta) {
+
+                    if (!resposta.ok) {
+                        throw new Error("Erro ao consultar análise de orçamento.");
+                    }
+
+                    return resposta.json();
+                })
+                .then(function (dados) {
+
+                    analiseOrcamento = dados;
+
+                    // Atualiza a linha e as barras do gráfico
+                    plotarGraficoOrcamento();
+
+                    // Atualiza a KPI do orçamento
+                    plotarKpiMeuOrcamento(orcamento);
+
+                    // Atualiza a KPI do melhor cenário
+                    plotarKpiMelhorCenario(dados.roiMelhorCenario);
+
+                    // Atualiza a KPI do pior cenário
+                    plotarKpiPiorCenario(dados.roiPiorCenario);
+
+                    // Atualiza a rosca de retorno financeiro
+                    plotarGraficoRoi(dados.distribuicaoRoi);
+
+                })
+                .catch(function (erro) {
+                    console.log("Erro na análise de orçamento:", erro);
+                    const mensagem = "Não foi possível carregar a análise de orçamento.";
+                    document.getElementById("textoIndicativoOrcamento").textContent = mensagem;
+                    document.getElementById("quantidadeFilmesRoi").textContent = mensagem;
+                    cenarios.pior.detalhe = mensagem;
+                    cenarios.melhor.detalhe = mensagem;
+                    mostrarCenario(cenarioAtual);
+                });
+        }
+        function plotarKpiMeuOrcamento(orcamento) {
+            document.getElementById("infoKpiMeuOrcamento").textContent =
+                "US$ " + Number(orcamento).toLocaleString("pt-BR");
+            const textoIndicativoOrcamento = document.getElementById("textoIndicativoOrcamento");
+            if (!analiseOrcamento.padrao || !analiseOrcamento.mais20) {
+                textoIndicativoOrcamento.innerHTML = "DADOS INSUFICIENTES PARA COMPARAÇÃO";
+                return;
+            }
+
+            let padrao = analiseOrcamento.padrao;
+            let mais20 = analiseOrcamento.mais20;
+
+            if (padrao.quantidadeFilmes === 0 || mais20.quantidadeFilmes === 0) {
+                textoIndicativoOrcamento.innerHTML = "DADOS INSUFICIENTES PARA COMPARAÇÃO";
+                return;
+            }
+
+            let diferenca = mais20.porcentagemSuperavit -
+                padrao.porcentagemSuperavit;
+
+            if (diferenca > 0) {
+                textoIndicativoOrcamento.innerHTML =
+                    "FAIXA +20% COM MAIOR TAXA DE SUPERÁVIT (+" +
+                    diferenca.toFixed(2).replace(".", ",") + " p.p.)";
+
+            } else if (diferenca < 0) {
+                textoIndicativoOrcamento.innerHTML =
+                    "FAIXA +20% COM MENOR TAXA DE SUPERÁVIT (" +
+                    diferenca.toFixed(2).replace(".", ",") + " p.p.)";
+
+            } else {
+                textoIndicativoOrcamento.innerHTML =
+                    "MESMA TAXA DE SUPERÁVIT NA FAIXA +20% (0 p.p.)";
+            }
+
+            let dica = document.getElementById("dicaOrcamento");
+
+            dica.setAttribute("data-dica",
+                "Orçamento informado nos filtros.\n" +
+                "A diferença de " + Math.abs(diferenca).toFixed(2).replace(".", ",") +
+                " p.p. representa a variação na taxa de superávit entre a sua faixa (" +
+                padrao.porcentagemSuperavit.toFixed(2).replace(".", ",") + "%) e a faixa +20% (" +
+                mais20.porcentagemSuperavit.toFixed(2).replace(".", ",") + "%).\n" +
+                "Fórmula: " +
+                mais20.porcentagemSuperavit.toFixed(2).replace(".", ",") + "% − " +
+                padrao.porcentagemSuperavit.toFixed(2).replace(".", ",") + "% = " +
+                diferenca.toFixed(2).replace(".", ",") + " p.p.\n" +
+                "Base: gráfico de % de sucesso por faixa de orçamento."
+            );
+        }
+
+
+        // ---------- % de sucesso por faixa de orçamento ----------
+
+        var taxaMinimaRiscoMedio = null;
+
+        // Plugin para desenhar a linha conforme o perfil da empresa
+        let pluginLinhaPontaAPonta = {
+            id: 'linhaPontaAPonta',
+
+            afterDatasetsDraw: function (chart) {
+
+                if (!Number.isFinite(taxaMinimaRiscoMedio)) return;
+
+                let ctx = chart.ctx;
+                let chartArea = chart.chartArea;
+                let yScale = chart.scales.y;
+
+                let yPos = yScale.getPixelForValue(taxaMinimaRiscoMedio);
+
+                ctx.save();
+                ctx.beginPath();
+                ctx.setLineDash([4, 6]);
+                ctx.lineWidth = 2;
+                ctx.strokeStyle = '#ffffff';
+
+                ctx.moveTo(chartArea.left, yPos);
+                ctx.lineTo(chartArea.right, yPos);
+
+                ctx.stroke();
+                ctx.restore();
+            }
+        };
+
+        let graficoEmpilhado = new Chart(document.getElementById('graficoEmpilhado'), {
+            type: 'bar',
+
+            plugins: [
+                ChartDataLabels,
+                pluginLinhaPontaAPonta
+            ],
+
+            data: {
+                labels: [],
+
+                datasets: [
+                    {
+                        label: 'Superávit',
+                        data: [],
+                        backgroundColor: '#ffc400',
+                        datalabels: {
+                            color: '#2a2624'
+                        }
+                    },
+                    {
+                        label: 'Neutro',
+                        data: [],
+                        backgroundColor: '#7d7d7d',
+                        datalabels: {
+                            anchor: 'end',
+                            align: 'start'
+                        }
+                    },
+                    {
+                        label: 'Déficit',
+                        data: [],
+                        backgroundColor: '#ff3030',
+                        borderRadius: {
+                            topLeft: 8,
+                            topRight: 8
+                        },
+                        borderSkipped: false
+                    }
+                ]
+            },
+
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+
+                scales: {
+                    x: {
+                        stacked: true,
+                        grid: {
+                            display: false
+                        }
+                    },
+
+                    y: {
+                        stacked: true,
+                        min: 0,
+                        max: 100,
+
+                        grid: {
+                            color: 'rgba(255, 255, 255, 0.08)'
+                        },
+
+                        ticks: {
+                            stepSize: 20,
+
+                            callback: function (valor) {
+                                return valor + '%';
+                            }
+                        }
+                    }
+                },
+
+                plugins: {
+                    legend: {
+                        display: false
+                    },
+
+                    datalabels: {
+                        color: '#232222',
+
+                        font: {
+                            weight: 'bold',
+                            size: 14
+                        },
+
+                        formatter: function (value) {
+                            if (Number(value) === 0) {
+                                return '';
+                            }
+
+                            return value + '%';
+                        }
+                    }
+                }
+            }
+        });
+
+
+        // ---------- Atualizar gráfico com dados do MVC ----------
+
+        function plotarGraficoOrcamento() {
+
+            let cenarios = [
+                { chave: 'menos40', legenda: '(-40%)' },
+                { chave: 'menos20', legenda: '(-20%)' },
+                { chave: 'padrao', legenda: '(sua faixa)' },
+                { chave: 'mais20', legenda: '(+20%)' },
+                { chave: 'mais40', legenda: '(+40%)' }
+            ];
+
+            let faixasOrcamento = [];
+            let deficit = [];
+            let neutro = [];
+            let superavit = [];
+
+            for (let i = 0; i < cenarios.length; i++) {
+
+                let cenario = analiseOrcamento[cenarios[i].chave];
+
+                if (!cenario) continue;
+
+                let orcamentoMilhoes = (cenario.orcamento / 1000000)
+                    .toLocaleString('pt-BR', {
+                        maximumFractionDigits: 2
+                    });
+
+                faixasOrcamento.push([
+                    'US$ ' + orcamentoMilhoes + ' mi',
+                    cenarios[i].legenda
+                ]);
+
+                deficit.push(cenario.porcentagemDeficit);
+                neutro.push(cenario.porcentagemNeutro);
+                superavit.push(cenario.porcentagemSuperavit);
+            }
+
+            graficoEmpilhado.data.labels = faixasOrcamento;
+
+            graficoEmpilhado.data.datasets[0].data = superavit;
+            graficoEmpilhado.data.datasets[1].data = neutro;
+            graficoEmpilhado.data.datasets[2].data = deficit;
+
+            // Atualiza a linha conforme o perfil da empresa
+            taxaMinimaRiscoMedio = analiseOrcamento.taxaMinimaRiscoMedio;
+
+            graficoEmpilhado.update();
+        }
+
+        // Grafico RETORNO FINANCEIRO POR FAIXA DE ROI
+
+        function plotarGraficoRoi(dados) {
+
+            if (!dados) return;
+
+            let quantidadeTotal = Number(dados.quantidadeTotal) || 0;
+
+            let quantidadeRetornoPositivo =
+                Number(dados.quantidadeRetornoPositivo) || 0;
+
+            porcentagemRetornoPositivo =
+                Number(dados.porcentagemRetornoPositivo) || 0;
+
+            graficoRosca.data.datasets[0].data = dados.faixas;
+
+            graficoRosca.update();
+
+            document.getElementById(
+                'porcentagemRetornoPositivo'
+            ).textContent =
+                porcentagemRetornoPositivo
+                    .toLocaleString('pt-BR') + '%';
+
+            document.getElementById(
+                'barraRetornoPositivo'
+            ).style.width = porcentagemRetornoPositivo + '%';
+
+            document.getElementById(
+                'quantidadeFilmesRoi'
+            ).textContent =
+                quantidadeRetornoPositivo +
+                ' de ' +
+                quantidadeTotal +
+                ' filmes semelhantes';
+
+            document.getElementById("dicaRoi").setAttribute(
+                "data-dica",
+                "O QUE É: como os " + quantidadeTotal +
+                " filmes do mesmo gênero e com orçamento dentro da margem de ±20% se dividem por faixa de retorno.\n" +
+                "COMO CALCULA: divide a receita pelo orçamento. O número central conta filmes com receita igual ou superior ao orçamento.\n" +
+                "COMO LER: quanto menor a parte vermelha, melhor. Clique na legenda para ocultar uma faixa."
+            );
+        }
+        function plotarKpiReceitaMediana(genero, orcamento, receita) {
+            const infoKpiReceitaMediana = document.getElementById("infoKpiReceitaMediana");
+            const descricaoKpiReceitaMediana = document.getElementById("descricaoKpiReceitaMediana");
+            if (!receita) {
+                descricaoKpiReceitaMediana.textContent = "Receita desejada indisponível.";
+                return;
+            }
+            fetch("/recorte/receita-mediana", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    generoServer: genero,
+                    orcamentoServer: orcamento.replace(/\D/g, ""),
+                    receitaServer: receita
+                })
+            })
+                .then(function (resposta) {
+                    return resposta.json().then(function (dados) {
+                        return { ok: resposta.ok, dados: dados };
+                    });
+                })
+                .then(function (retorno) {
+                    if (!retorno.ok) {
+                        infoKpiReceitaMediana.innerHTML = "--";
+                        descricaoKpiReceitaMediana.innerHTML = retorno.dados.mensagem.toUpperCase();
+                        return;
+                    }
+
+                    let dados = retorno.dados;
+                    infoKpiReceitaMediana.innerHTML = formatarMilhoes(dados.receitaMediana);
+
+                    let textoDiferenca = formatarMilhoes(dados.diferenca);
+                    let textoDesejada = formatarMilhoes(dados.receitaDesejada);
+
+                    if (dados.situacao == "abaixo") {
+                        descricaoKpiReceitaMediana.innerHTML = textoDiferenca.toUpperCase() + " ABAIXO DA RECEITA DESEJADA (" + textoDesejada.toUpperCase() + ")";
+                    } else if (dados.situacao == "acima") {
+                        descricaoKpiReceitaMediana.innerHTML = textoDiferenca.toUpperCase() + " ACIMA DA RECEITA DESEJADA (" + textoDesejada.toUpperCase() + ")";
+                    } else {
+                        descricaoKpiReceitaMediana.innerHTML = "IGUAL À RECEITA DESEJADA (" + textoDesejada.toUpperCase() + ")";
+                    }
+                })
+                .catch(function (erro) {
+                    descricaoKpiReceitaMediana.textContent = "Não foi possível carregar a receita mediana.";
+                    console.log("Erro ao buscar a receita mediana:", erro);
+                });
+        }
+
+    </script>
 </body>
+
 </html>
