@@ -155,8 +155,6 @@ VALUES
 (1, 'Carlos Oliveira', 'Gestor',
  'carlos.gestor@ibira.com', '11122233301', '1985-04-12', '123456', 1),
 
-(1, 'Mariana Costa', 'Analista',
- 'mariana.analista@ibira.com', '11122233302', '1996-08-23', '123456', 1),
 
 (1, 'Fernando Lima', 'Produtor Executivo',
  'fernando.produtor@ibira.com', '11122233303', '1988-02-15', '123456', 1),
@@ -168,8 +166,6 @@ VALUES
 (2, 'Ricardo Almeida', 'Gestor',
  'ricardo.gestor@aurora.com', '22233344401', '1982-06-19', '123456', 1),
 
-(2, 'Juliana Martins', 'Analista',
- 'juliana.analista@aurora.com', '22233344402', '1997-01-30', '123456', 1),
 
 (2, 'Gabriel Ferreira', 'Produtor Executivo',
  'gabriel.produtor@aurora.com', '22233344403', '1990-09-14', '123456', 1),
@@ -180,9 +176,6 @@ VALUES
 -- HORIZONTE STUDIOS
 (3, 'Roberto Mendes', 'Gestor',
  'roberto.gestor@horizonte.com', '33344455501', '1980-03-08', '123456', 1),
-
-(3, 'Patricia Ribeiro', 'Analista',
- 'patricia.analista@horizonte.com', '33344455502', '1995-07-21', '123456', 1),
 
 (3, 'Lucas Barbosa', 'Produtor Executivo',
  'lucas.produtor@horizonte.com', '33344455503', '1989-12-10', '123456', 1),
