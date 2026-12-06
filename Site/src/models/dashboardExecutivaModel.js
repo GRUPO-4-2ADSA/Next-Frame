@@ -49,15 +49,20 @@ function listarRetornosDoGenero(genero) {
 }
 
 function listarFilmesDoRecorte(genero, orcamento) {
+    const orcamentoNum = Number(orcamento);
+    const orcamentoMinimo = orcamentoNum * 0.6;
+
     let instrucao = `
         SELECT titulo, orcamento, receita
         FROM filme
         WHERE ${FILTRO_GENERO}
           AND orcamento > 0
           AND receita > 0
-          AND orcamento <= ?;
+          AND orcamento >= ?
+          AND orcamento <= ?
+          LIMIT 100;
     `;
-    return database.executar(instrucao, [genero, orcamento]);
+    return database.executar(instrucao, [genero, orcamentoMinimo, orcamentoNum]);
 }
 
 function roiMedianoPorPeriodo(genero, primeiroAno, ultimoAno) {
