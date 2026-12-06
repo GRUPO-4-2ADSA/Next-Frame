@@ -184,7 +184,23 @@
         })
             .then(function (resposta) {
                 if (resposta.ok) {
-                    return resposta.json();
+                    sessionStorage.setItem("ORCAMENTO_USUARIO", orcamento);
+                    sessionStorage.setItem("AVALIACAO_RECEITA", receita);
+                    sessionStorage.setItem("AVALIACAO_GENERO", genero);
+                    sessionStorage.setItem("AVALIACAO_GENERO_NOME", inputGenero.value);
+
+                    if (cargo === "Produtor Executivo" || cargo === "Gestor") {
+                        sessionStorage.setItem("AVALIACAO_GENERO", genero);
+                        sessionStorage.setItem("AVALIACAO_GENERO_NOME", pegarNomePortugues(genero));
+                            sessionStorage.setItem("ORCAMENTO_USUARIO", iptOrcamento.value);
+                            sessionStorage.setItem("RECEITA_USUARIO", receita);
+                            sessionStorage.setItem("GENERO_USUARIO", genero);
+                        window.location.href = "dashboardExecutiva.html";
+                    } else if (cargo === "Produtor Financeiro") {
+                        window.location.href = "dashboardFinanceira.html";
+                    } else {
+                        alert("Cargo não identificado.");
+                    }
                 } else {
                     throw "Houve um erro ao salvar os dados!";
                 }

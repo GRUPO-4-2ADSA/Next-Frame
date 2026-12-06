@@ -15,4 +15,8 @@ router.get("/grafico-dispersao", function (req, res) {
     dashboardExecutivaController.graficoDispersao(req, res);
 });
 
+router.get("/roi-mediano-por-periodo", dashboardExecutivaController.roiMedianoPorPeriodo);
+
 module.exports = router;
+
+
