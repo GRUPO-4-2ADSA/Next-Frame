@@ -84,7 +84,7 @@
                     <div class="filtros-texto">
                         <span class="filtros-titulo">Filtros aplicados</span>
                         <span class="filtros-ver">ver filtros</span>
-                        <span class="filtros-detalhe">Gênero: Terror · Orçamento: US$ 20 mi · Receita: US$ 40 mi</span>
+                        <span class="filtros-detalhe" id="detalhesAvaliacao"></span>
                     </div>
                     <span class="filtros-seta">▾</span>
                 </button>
@@ -223,6 +223,35 @@
         <script>
 
             var cargo = sessionStorage.getItem("CARGO_USUARIO");
+
+            document.addEventListener("DOMContentLoaded", function () {
+                let orcamento = sessionStorage.getItem("ORCAMENTO_USUARIO");
+                let receita = sessionStorage.getItem("AVALIACAO_RECEITA");
+                let genero = sessionStorage.getItem("AVALIACAO_GENERO");
+                let generoNome = sessionStorage.getItem("AVALIACAO_GENERO_NOME") || genero;
+
+                if (!orcamento || !genero) {
+                    window.location.href = "avaliacao.html";
+                    return;
+                }
+
+                const moeda = new Intl.NumberFormat('pt-BR', {
+                    style: 'currency',
+                    currency: 'USD',
+                    maximumFractionDigits: 0
+                });
+
+                const resumo = [
+                    `Gênero: ${generoNome}`,
+                    `Orçamento: ${moeda.format(Number(orcamento.replace(/\D/g, "")))}`
+                ];
+
+                if (receita) {
+                    resumo.push(`Receita desejada: ${moeda.format(Number(receita))}`);
+                }
+
+                document.getElementById("detalhesAvaliacao").textContent = resumo.join(' · ');
+            });
 
             // ---------- Verificação do perfil do usuário ----------
             document.addEventListener("DOMContentLoaded", function () {
