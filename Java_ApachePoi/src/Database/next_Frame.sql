@@ -47,7 +47,7 @@ CREATE TABLE log_carga (
 CREATE TABLE filme (
     id_filme INT PRIMARY KEY AUTO_INCREMENT,
     titulo VARCHAR(255) NOT NULL,
-    generos TEXT,
+    genero TEXT,
     orcamento bigint,
     receita bigint,
     roi Double,
