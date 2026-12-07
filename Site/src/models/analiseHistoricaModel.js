@@ -72,7 +72,9 @@ function pesquisar(filtros) {
         ORDER BY
             roi DESC,
             f.receita DESC,
-            f.titulo ASC;
+            f.titulo ASC,
+            f.id_filme ASC
+        LIMIT 10;
     `;
 
     console.log("Executando pesquisa histórica:", instrucaoSql);
