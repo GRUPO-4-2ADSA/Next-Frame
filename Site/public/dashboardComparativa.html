@@ -311,21 +311,7 @@
             const coresRankingRoi = ['#ffffff', '#4d4d4d'];
             const tracosLinha = [[], [12, 5], [3, 5], [12, 5, 3, 5], [6, 5]];
 
-            const paletaCinza = [ // Array com 10 tons de cinza predefinidos (do mais claro ao mais escuro)
-                /*'rgb(217, 208, 196)', // 0: mais claro
-                'rgb(206, 197, 186)', // 1
-                'rgb(196, 187, 175)', // 2
-                'rgb(185, 176, 165)', // 3
-                'rgb(175, 166, 154)', // 4: meio do caminho
-                'rgb(164, 155, 144)', // 5
-                'rgb(154, 144, 133)', // 6
-                'rgb(143, 134, 123)', // 7
-                'rgb(133, 123, 112)', // 8
-                'rgb(122, 112, 102)'  // 9: mais escuro*/
-                "#999999", // 2024 — Cinza médio
-                "#E8E1E1", // 2023 — Branco acinzentado
-                "#666666"  // 2022 — Cinza escuro
-            ];
+            const paletaCinza = ['#ffffff', '#e5e5e5', '#cfcfcf', '#b9b9b9', '#a3a3a3'];
 
             // Degradê do gráfico de ROI: 10 cinzas neutros, um por barra do top 10
 
@@ -353,48 +339,47 @@
             }
 
 
-/* ---------- PALETA DO GRÁFICO ROI ---------- */
+            /* ---------- PALETA DO GRÁFICO ROI ---------- */
 
-let paletaDegradeRoi = [
-    '#A59A6A',
-    '#C7B878',
-    '#E7D99A',
-    '#FFFFFF',
-    '#D9D9D9',
-    '#B6B6B6',
-    '#999999',
-    '#7E7E7E',
-    '#636363',
-    '#4C4C4C'
-];
+            let paletaDegradeRoi = [
+                '#B07878',
+                '#D0A6A6',
+                '#EBD5D5',
+                '#FFFFFF',
+                '#D9D9D9',
+                '#B6B6B6',
+                '#999999',
+                '#7E7E7E',
+                '#636363',
+                '#4C4C4C'
+            ];
+            function tomDegradeRoi(posicao) {
+                let indice = Math.max(
+                    0,
+                    Math.min(posicao, paletaDegradeRoi.length - 1)
+                );
 
-function tomDegradeRoi(posicao) {
-    let indice = Math.max(
-        0,
-        Math.min(posicao, paletaDegradeRoi.length - 1)
-    );
+                return paletaDegradeRoi[indice];
+            }
 
-    return paletaDegradeRoi[indice];
-}
+            function ajustarCor(hex, fator) {
+                let r = parseInt(hex.substring(1, 3), 16);
+                let g = parseInt(hex.substring(3, 5), 16);
+                let b = parseInt(hex.substring(5, 7), 16);
 
-function ajustarCor(hex, fator) {
-    let r = parseInt(hex.substring(1, 3), 16);
-    let g = parseInt(hex.substring(3, 5), 16);
-    let b = parseInt(hex.substring(5, 7), 16);
+                let alvo = fator >= 0 ? 255 : 0;
+                let f = Math.abs(fator);
 
-    let alvo = fator >= 0 ? 255 : 0;
-    let f = Math.abs(fator);
+                r = Math.round(r + (alvo - r) * f);
+                g = Math.round(g + (alvo - g) * f);
+                b = Math.round(b + (alvo - b) * f);
 
-    r = Math.round(r + (alvo - r) * f);
-    g = Math.round(g + (alvo - g) * f);
-    b = Math.round(b + (alvo - b) * f);
-
-    return `rgb(${r}, ${g}, ${b})`;
-}
+                return `rgb(${r}, ${g}, ${b})`;
+            }
 
 
-            function tomCinza(posicao) { //função pra retornar um indice do degrade
-                return paletaCinza[posicao];
+            function tomCinza(posicao) {
+                return paletaCinza[posicao % paletaCinza.length];
             }
 
             // Séries mensais do Google Trends (Jan a Dez + Jan do próximo ano)
@@ -434,7 +419,14 @@ function ajustarCor(hex, fator) {
                                 pointStyleWidth: 24,
                                 color: '#ffffff',
                                 font: fonteGrafico,
-                                padding: 16
+                                padding: 16,
+                                generateLabels: function (chart) {
+                                    const gerarPadrao = Chart.defaults.plugins.legend.labels.generateLabels;
+                                    return gerarPadrao(chart).map(item => {
+                                        const serie = chart.data.datasets[item.datasetIndex];
+                                        return { ...item, strokeStyle: serie.borderColor, lineWidth: serie.borderWidth };
+                                    });
+                                }
                             }
                         },
                         tooltip: {
@@ -503,10 +495,10 @@ function ajustarCor(hex, fator) {
                     labels: [],
                     datasets: [{
                         label: 'ROI mediano (%)',
-                        data: valoresRoi,
-                        backgroundColor: function(context) {
-    return coresBaseRoi[context.dataIndex] || '#999999';
-},
+                        data: [],
+                        backgroundColor: function (context) {
+                            return coresBaseRoi[context.dataIndex] || '#999999';
+                        },
                         borderWidth: 0,
                         borderRadius: 3,
                         categoryPercentage: 0.9,
@@ -594,7 +586,7 @@ function ajustarCor(hex, fator) {
                         document.getElementById("fonteInteresse").hidden = mesesDisponiveis.length === 0;
                         periodoInteresse.textContent = mesesDisponiveis.length
                             ? "Google Trends: " + formatarMes(mesesDisponiveis[0]) + " a " +
-                                formatarMes(mesesDisponiveis[mesesDisponiveis.length - 1]) + "."
+                            formatarMes(mesesDisponiveis[mesesDisponiveis.length - 1]) + "."
                             : "Google Trends sem registros disponíveis.";
                         if (!dados.kpi) document.querySelector(".box-kpi4 .descricao-kpi").textContent = "Sem dados de interesse na base.";
 
@@ -700,7 +692,7 @@ function ajustarCor(hex, fator) {
                                     return criarLinha(traduzirGeneroDashboard(genero), valores, corDestaque, true);
                                 }
 
-                                return criarLinha(traduzirGeneroDashboard(genero), valores, tomCinza(indice, generosGrafico.length), false, indice);
+                                return criarLinha(traduzirGeneroDashboard(genero), valores, tomCinza(indice), false, indice);
                             });
 
                             graficoInteresseAno.update();
@@ -730,7 +722,7 @@ function ajustarCor(hex, fator) {
                         }
 
                         graficoInteresseMeses.data.datasets = anos.map(function (ano, indice) {
-                            return criarLinha(ano, historicoPorAno[ano], tomCinza(indice, anos.length), false, indice);
+                            return criarLinha(ano, historicoPorAno[ano], tomCinza(indice), false, indice);
                         });
 
                         if (anos.length) {
@@ -797,16 +789,15 @@ function ajustarCor(hex, fator) {
                             return item.roiMediano;
                         });
                         // Define a cor base de cada barra (o degradê interno é aplicado em degradeBarra)
-coresBaseRoi = dados.top10.map(function (item, indice) {
+                        coresBaseRoi = dados.top10.map(function (item, indice) {
 
-    if (item.genero.toLowerCase() === dados.kpi.genero.toLowerCase()) {
-        return corDestaque;
-    }
+                            if (item.genero.toLowerCase() === dados.kpi.genero.toLowerCase()) {
+                                return corDestaque;
+                            }
 
-    return tomDegradeRoi(indice);
-});
+                            return tomDegradeRoi(indice);
+                        });
 
-                        graficoRoiGenero.update();
                         graficoRoiGenero.update();
                         // Atualiza a KPI
                         var kpi = dados.kpi;

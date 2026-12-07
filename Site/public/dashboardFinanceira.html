@@ -114,21 +114,6 @@
                     <h5 class="informacao-kpi" id="kpiRiscoNivel">--</h5>
                     <h6 class="descricao-kpi" id="kpiRiscoDescricao">Carregando...</h6>
                 </div>
-                <div class="box-kpi2">
-                    <span class="info-dica" tabindex="0"
-                        data-dica="Indicador calculado com os dados do recorte exibido.">i</span>
-                    <h6 class="titulo-kpi">ROI MEDIANO POR US$ INVESTIDO</h6>
-                    <h5 class="informacao-kpi"><img src="assets/img/seta_cima.svg" alt="" class="seta-icon"><span
-                            id="kpiRoiDolarValor">--</span></h5>
-                    <h6 class="descricao-kpi" id="kpiRoiDolarDescricao">Carregando...</h6>
-                </div>
-                <div class="box-kpi3">
-                    <span class="info-dica" tabindex="0"
-                        data-dica="Mediana da receita dos filmes com orçamento de 60% a 100% do valor avaliado, comparada à meta de receita.">i</span>
-                    <h6 class="titulo-kpi">RECEITA MEDIANA NO RECORTE ANALISADO</h6>
-                    <h5 class="informacao-kpi" id="infoKpiReceitaMediana">--</h5>
-                    <h6 class="descricao-kpi" id="descricaoKpiReceitaMediana">Carregando...</h6>
-                </div>
                 <div class="box-kpi4">
                     <span class="info-dica" id="dicaOrcamento" tabindex="0"
                         data-dica="Carregando informações...">i</span>
@@ -137,6 +122,21 @@
                     <h6 class="descricao-kpi" id="textoIndicativoOrcamento">Carregando...</h6>
                 </div>
 
+                <div class="box-kpi3">
+                    <span class="info-dica" tabindex="0"
+                        data-dica="Mediana da receita dos filmes com orçamento de 60% a 100% do valor avaliado, comparada à meta de receita.">i</span>
+                    <h6 class="titulo-kpi">RECEITA MEDIANA NO RECORTE ANALISADO</h6>
+                    <h5 class="informacao-kpi" id="infoKpiReceitaMediana">--</h5>
+                    <h6 class="descricao-kpi" id="descricaoKpiReceitaMediana">Carregando...</h6>
+                </div>
+                <div class="box-kpi2">
+                    <span class="info-dica" tabindex="0"
+                        data-dica="Indicador calculado com os dados do recorte exibido.">i</span>
+                    <h6 class="titulo-kpi">ROI MEDIANO POR US$ INVESTIDO</h6>
+                    <h5 class="informacao-kpi"><img src="assets/img/seta_cima.svg" alt="" class="seta-icon"><span
+                            id="kpiRoiDolarValor">--</span></h5>
+                    <h6 class="descricao-kpi" id="kpiRoiDolarDescricao">Carregando...</h6>
+                </div>
                 <div class="box-kpi5 kpi-cenario melhor" id="kpiCenario">
                     <span class="info-dica" id="kpiCenarioInfo" tabindex="0"
                         data-dica="Indicador calculado com os dados do recorte exibido.">i</span>
@@ -999,87 +999,54 @@
                     mostrarCenario(cenarioAtual);
                 });
         }
-        function plotarKpiMeuOrcamento(orcamento) {
-            document.getElementById("infoKpiMeuOrcamento").textContent =
-                formatarValorDashboard(orcamento);
-            const textoIndicativoOrcamento = document.getElementById("textoIndicativoOrcamento");
-            if (!analiseOrcamento.padrao || !analiseOrcamento.mais20) {
-                textoIndicativoOrcamento.innerHTML = "DADOS INSUFICIENTES PARA COMPARAÇÃO";
-                return;
-            }
-        }
-        function formatarMilhoes(valor) {
-            let numero = Number(valor);
-            if (!Number.isFinite(numero)) {
-                return "--";
-            }
-
-            let sinal = "";
-            if (numero < 0) {
-                sinal = "-";
-                numero = Math.abs(numero);
-            }
-
-            if (numero >= 1000000000) {
-                let bilhoes = numero / 1000000000;
-                return sinal + "US$ " + bilhoes.toFixed(1).replace(".", ",") + " bi";
-            }
-
-            let milhoes = numero / 1000000;
-            return sinal + "US$ " + milhoes.toFixed(1).replace(".", ",") + " mi";
-        }
+        const faixasDeOrcamento = [
+            { chave: 'menos40', ajuste: -40, legenda: '(-40%)' },
+            { chave: 'menos20', ajuste: -20, legenda: '(-20%)' },
+            { chave: 'padrao', ajuste: 0, legenda: '(sua faixa)' },
+            { chave: 'mais20', ajuste: 20, legenda: '(+20%)' },
+            { chave: 'mais40', ajuste: 40, legenda: '(+40%)' }
+        ];
 
         function plotarKpiMeuOrcamento(orcamento) {
-            let orcamentoLimpo = Number(String(orcamento).replace(/\D/g, ""));
-            document.getElementById("infoKpiMeuOrcamento").textContent =
-                orcamentoLimpo > 0 ? formatarMilhoes(orcamentoLimpo) : "--";
+            document.getElementById("infoKpiMeuOrcamento").textContent = formatarValorDashboard(orcamento);
+            const texto = document.getElementById("textoIndicativoOrcamento");
+            const dica = document.getElementById("dicaOrcamento");
+            const atual = analiseOrcamento.padrao;
 
-            const textoIndicativoOrcamento = document.getElementById("textoIndicativoOrcamento");
-            if (!analiseOrcamento.padrao || !analiseOrcamento.mais20) {
-                textoIndicativoOrcamento.innerHTML = "DADOS INSUFICIENTES PARA COMPARAÇÃO";
+            const alternativas = faixasDeOrcamento
+                .filter(({ ajuste }) => ajuste !== 0)
+                .map(faixa => ({ ...faixa, dados: analiseOrcamento[faixa.chave] }))
+                .filter(({ dados }) => dados?.quantidadeFilmes > 0 && Number.isFinite(dados.porcentagemSuperavit));
+
+            if (!(atual?.quantidadeFilmes > 0) || !Number.isFinite(atual.porcentagemSuperavit) || !alternativas.length) {
+                texto.textContent = "DADOS INSUFICIENTES PARA COMPARAR AS FAIXAS";
+                dica.setAttribute("data-dica", "A sugestão depende de dados da sua faixa e de pelo menos uma alternativa do gráfico.");
                 return;
             }
 
-            let padrao = analiseOrcamento.padrao;
-            let mais20 = analiseOrcamento.mais20;
+            const melhor = alternativas.sort((a, b) =>
+                b.dados.porcentagemSuperavit - a.dados.porcentagemSuperavit || Math.abs(a.ajuste) - Math.abs(b.ajuste)
+            )[0];
+            const formatarTaxa = valor => valor.toLocaleString("pt-BR", { maximumFractionDigits: 2 }) + "%";
+            const taxaAtual = formatarTaxa(atual.porcentagemSuperavit);
+            const ganho = melhor.dados.porcentagemSuperavit - atual.porcentagemSuperavit;
 
-            if (padrao.quantidadeFilmes === 0 || mais20.quantidadeFilmes === 0) {
-                textoIndicativoOrcamento.innerHTML = "DADOS INSUFICIENTES PARA COMPARAÇÃO";
+            if (ganho <= 0) {
+                texto.textContent = "CONSIDERE MANTER O ORÇAMENTO · " + taxaAtual + " DE SUPERÁVIT";
+                dica.setAttribute("data-dica", "Nenhuma das outras faixas com dados teve uma taxa histórica de superávit superior à da sua faixa.");
                 return;
             }
 
-            let diferenca = mais20.porcentagemSuperavit -
-                padrao.porcentagemSuperavit;
-
-            if (diferenca > 0) {
-                textoIndicativoOrcamento.innerHTML =
-                    "FAIXA +20% COM MAIOR TAXA DE SUPERÁVIT (+" +
-                    diferenca.toFixed(2).replace(".", ",") + " p.p.)";
-
-            } else if (diferenca < 0) {
-                textoIndicativoOrcamento.innerHTML =
-                    "FAIXA +20% COM MENOR TAXA DE SUPERÁVIT (" +
-                    diferenca.toFixed(2).replace(".", ",") + " p.p.)";
-
-            } else {
-                textoIndicativoOrcamento.innerHTML =
-                    "MESMA TAXA DE SUPERÁVIT NA FAIXA +20% (0 p.p.)";
-            }
-
-            let dica = document.getElementById("dicaOrcamento");
-
-            dica.setAttribute("data-dica",
-                "Orçamento informado nos filtros.\n" +
-                "A diferença de " + Math.abs(diferenca).toFixed(2).replace(".", ",") +
-                " p.p. representa a variação na taxa de superávit entre a sua faixa (" +
-                padrao.porcentagemSuperavit.toFixed(2).replace(".", ",") + "%) e a faixa +20% (" +
-                mais20.porcentagemSuperavit.toFixed(2).replace(".", ",") + "%).\n" +
-                "Fórmula: " +
-                mais20.porcentagemSuperavit.toFixed(2).replace(".", ",") + "% − " +
-                padrao.porcentagemSuperavit.toFixed(2).replace(".", ",") + "% = " +
-                diferenca.toFixed(2).replace(".", ",") + " p.p.\n" +
-                "Base: gráfico de % de sucesso por faixa de orçamento."
-            );
+            const acao = melhor.ajuste < 0 ? "REDUZIR" : "AUMENTAR";
+            const taxaMelhor = formatarTaxa(melhor.dados.porcentagemSuperavit);
+            texto.textContent = "CONSIDERE " + acao + " EM " + Math.abs(melhor.ajuste) +
+                "% · " + taxaMelhor + " VS. " + taxaAtual + " DE SUPERÁVIT";
+            dica.setAttribute("data-dica", [
+                "Faixa sugerida: " + formatarValorDashboard(melhor.dados.orcamento) + ".",
+                "Superávit: " + taxaMelhor + " em " + melhor.dados.quantidadeFilmes + " filmes nessa faixa, contra " +
+                    taxaAtual + " em " + atual.quantidadeFilmes + " filmes na sua faixa.",
+                "Diferença histórica: +" + ganho.toLocaleString("pt-BR", { maximumFractionDigits: 2 }) + " p.p."
+            ].join("\n"));
         }
 
 
@@ -1218,22 +1185,14 @@
 
         function plotarGraficoOrcamento() {
 
-            let cenarios = [
-                { chave: 'menos40', legenda: '(-40%)' },
-                { chave: 'menos20', legenda: '(-20%)' },
-                { chave: 'padrao', legenda: '(sua faixa)' },
-                { chave: 'mais20', legenda: '(+20%)' },
-                { chave: 'mais40', legenda: '(+40%)' }
-            ];
-
             let faixasOrcamento = [];
             let deficit = [];
             let neutro = [];
             let superavit = [];
 
-            for (let i = 0; i < cenarios.length; i++) {
+            for (let i = 0; i < faixasDeOrcamento.length; i++) {
 
-                let cenario = analiseOrcamento[cenarios[i].chave];
+                let cenario = analiseOrcamento[faixasDeOrcamento[i].chave];
 
                 if (!cenario) continue;
 
@@ -1244,7 +1203,7 @@
 
                 faixasOrcamento.push([
                     'US$ ' + orcamentoMilhoes + ' mi',
-                    cenarios[i].legenda
+                    faixasDeOrcamento[i].legenda
                 ]);
 
                 deficit.push(cenario.porcentagemDeficit);
