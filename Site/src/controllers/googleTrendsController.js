@@ -51,13 +51,9 @@ function buscarDadosGoogleTrends(req, res) {
 
             var generoSelecionado = avaliacoes[0].genero.trim();
 
-            if (generoSelecionado == "Horror") {
-                generoSelecionado = "Terror";
-            }
-
             // Busca os dados do Google Trends
             return Promise.all([
-                dashboardComparativaModel.buscarTop5Generos(generoSelecionado),
+                dashboardComparativaModel.buscarTop5Generos(),
                 dashboardComparativaModel.buscarHistoricoGenero(generoSelecionado),
                 dashboardComparativaModel.buscarUltimaDataInteresse()
             ]).then(function (dadosTrends) {

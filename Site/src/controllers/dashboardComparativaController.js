@@ -65,10 +65,18 @@ function buscarDadosComparativa(req, res) {
             ).then(function (filmes) {
 
                 var generos = {};
+                var totalFilmes = 0;
                 var anoInicio = null;
                 var anoFim = null;
 
                 filmes.forEach(function (filme) {
+                    // Só conta filmes que entram no cálculo de pelo menos um gênero.
+                    if (filme.roi == null || !filme.genero) return;
+
+                    var roi = Number(filme.roi);
+                    var listaGeneros = filme.genero.split(",").map(genero => genero.trim()).filter(Boolean);
+                    if (!Number.isFinite(roi) || !listaGeneros.length) return;
+                    totalFilmes++;
 
                     // Identifica o menor e o maior ano entre os filmes encontrados
                     if (filme.anoLancamento != null) {
@@ -83,23 +91,14 @@ function buscarDadosComparativa(req, res) {
                         }
                     }
 
-                    // Desconsidera filmes sem ROI ou gênero
-                    if (filme.roi == null || !filme.genero) return;
-
-                    var roi = Number(filme.roi);
-                    if (!Number.isFinite(roi)) return;
-
                     // Separa os gêneros para o filme participar de cada um
-                    var listaGeneros = filme.genero.split(",");
                     var generosDoFilme = new Set();
 
                     listaGeneros.forEach(function (genero) {
-                        genero = genero.trim();
-
                         var chave = genero.toLowerCase();
 
                         // Evita gêneros vazios ou repetidos no mesmo filme
-                        if (genero == "" || generosDoFilme.has(chave)) {
+                        if (generosDoFilme.has(chave)) {
                             return;
                         }
 
@@ -148,7 +147,7 @@ function buscarDadosComparativa(req, res) {
                         anoInicio: anoInicio,
                         anoFim: anoFim
                     },
-                    totalFilmes: filmes.length,
+                    totalFilmes: totalFilmes,
                     top10: ranking.slice(0, 10),
                     kpi: {
                         genero: generoSelecionado,

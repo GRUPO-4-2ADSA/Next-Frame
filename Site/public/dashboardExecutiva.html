@@ -19,6 +19,7 @@
     <link rel="stylesheet" href="css/tooltip.css">
     <link rel="stylesheet" href="css/ImprimirPdf.css">
     <link rel="icon" type="image/x-icon" href="assets/img/fav.png">
+    <script src="js/formatacaoDashboard.js"></script>
 </head>
 
 <body onload="plotarInfoUsuario(); registrarLog(sessionStorage.getItem('ID_USUARIO'), 'PESQUISA_DASHBOARD_EXECUTIVA', 'Consultou a dashboard executiva')">
@@ -26,7 +27,7 @@
     <!-- Navbar -->
     <div class="header">
         <div class="container-horizontal">
-            <a href="index.html">
+            <a href="lobby.html">
                 <img class="logo" src="assets/img/logo.png" alt="Next Frame">
             </a>
 
@@ -123,7 +124,7 @@
 
                 <div class="box-kpi3">
                     <span class="info-dica" tabindex="0"
-                        data-dica="Mediana das receitas dos filmes do recorte, comparada à receita desejada na avaliação.">i</span>
+                        data-dica="Mediana da receita dos filmes com orçamento de 60% a 100% do valor avaliado, comparada à meta de receita.">i</span>
                     <h6 class="titulo-kpi">RECEITA MEDIANA NO RECORTE ANALISADO</h6>
                     <h5 class="informacao-kpi" id="infoKpiReceitaMediana">--</h5>
                     <h6 class="descricao-kpi" id="descricaoKpiReceitaMediana">Carregando...</h6>
@@ -158,7 +159,7 @@
                         </div>
 
                         <div class="card-informacao">
-                            <h6>Filmes analisados</h6>
+                            <h6>Filmes na dispersão</h6>
                             <h3 id="total">--</h3>
                         </div>
                     </div>
@@ -194,15 +195,17 @@
         <div class="rodape-dados">
             <div class="rodape-item">
                 <h4>Dados da pesquisa</h4>
-                <p>O recorte inclui filmes do gênero avaliado com orçamento positivo até o valor informado e receita positiva.</p>
+                <p id="dadosPesquisa" role="status">Carregando dados da pesquisa...</p>
+                <p id="dadosDispersao">Carregando dados da dispersão...</p>
             </div>
             <div class="rodape-item">
                 <h4>Fontes dos dados</h4>
-                <p>Kaggle · Dados internos (XLSX). Dados históricos e complementares.</p>
+                <p id="fonteFilmes">Catálogo de filmes da NextFrame (MySQL).</p>
             </div>
             <div class="rodape-item">
                 <h4>Período analisado</h4>
-                <p>O recorte financeiro usa os lançamentos disponíveis na base. O gráfico de ROI histórico segue o período selecionado.</p>
+                <p id="periodoFilmes">Carregando período dos filmes...</p>
+                <p id="periodoDispersao">Carregando período da dispersão...</p>
             </div>
         </div>
 
@@ -314,7 +317,7 @@
             }
 
 
-            function carregarGraficoDispersao(genero, orcamento, receita, generoNome) {
+            function carregarGraficoDispersao(genero, orcamento, receita) {
 
                 const orcamentoLimpo = String(orcamento).replace(/\D/g, "");
 
@@ -345,10 +348,7 @@
                         return dados;
                     })
                     .then(function (api) {
-                        const quantidade = api.total.toLocaleString('pt-BR');
-                        const filmes = api.total === 1 ? 'FILME' : 'FILMES';
-                        document.getElementById("subtituloRecorte").textContent =
-                            `${quantidade} ${filmes} DO GÊNERO ${generoNome.toLocaleUpperCase('pt-BR')} NO RECORTE DA AVALIAÇÃO`;
+                        atualizarRodapeDispersao(api);
 
                         if (graficoDispersaoChart) {
                             graficoDispersaoChart.destroy();
@@ -558,13 +558,12 @@
                     })
                     .catch(function (erro) {
                         console.error("Erro ao carregar o gráfico de dispersão:", erro);
+                        atualizarRodapeDispersao(null);
 
                         document.getElementById("correlacao-valor").innerText = "--";
                         document.getElementById("correlacao-descricao").innerText =
                             "Não foi possível carregar os dados";
                         document.getElementById("total").innerText = "--";
-                        document.getElementById("subtituloRecorte").textContent =
-                            "Não foi possível carregar a quantidade de filmes do recorte.";
                     });
             }
 
@@ -639,6 +638,8 @@
                         if (dados.erro) throw new Error(dados.erro);
 
                         document.getElementById("kpiRiscoNivel").innerText = dados.nivel;
+                        document.querySelector(".subtitulo-kpi").textContent =
+                            dados.total.toLocaleString("pt-BR") + " FILMES NO RECORTE DO KPI DE RISCO";
 
                         if (dados.total === 0) {
                             document.getElementById("kpiRiscoDescricao").innerText =
@@ -651,20 +652,19 @@
                     })
                     .catch(function (erro) {
                         document.getElementById("kpiRiscoDescricao").textContent = "Não foi possível carregar o risco histórico.";
+                        document.querySelector(".subtitulo-kpi").textContent = "Contagem do recorte de risco indisponível.";
                         console.log(erro);
                     });
             }
-            
+
             function carregarKpiRoiMediano(genero, orcamento) {
                 let url = `/dashboardExecutiva/kpi-roi-mediano?genero=${encodeURIComponent(genero)}&orcamento=${orcamento}`;
 
                 fetch(url)
                     .then(function (resposta) { return resposta.json(); })
                     .then(function (dados) {
-                        if (dados.erro) {
-                            console.log(dados.erro);
-                            return;
-                        }
+                        if (dados.erro) throw new Error(dados.erro);
+                        atualizarRodapeFilmes(dados.totalRecorte, genero, dados.periodo, "no recorte do ROI mediano");
 
                         if (dados.semDados) {
                             document.getElementById("kpiRoiMedianoValor").innerText = "--";
@@ -680,7 +680,10 @@
                         document.getElementById("kpiRoiMedianoDescricao").innerText =
                             `${diferenca}% ${posicao} DA MEDIANA GERAL DO GÊNERO (ROI ${dados.roiMedianoGeneroPct}%)`;
                     })
-                    .catch(function (erro) { console.log(erro); });
+                    .catch(function (erro) {
+                        atualizarRodapeFilmes(null, genero, null, "no recorte do ROI mediano");
+                        console.log(erro);
+                    });
             }
 
             // ---------- Carregamento da página (único ponto de entrada) ----------
@@ -697,7 +700,7 @@
                 let orcamento = sessionStorage.getItem("ORCAMENTO_USUARIO");
                 let receita = sessionStorage.getItem("AVALIACAO_RECEITA");
                 let genero = sessionStorage.getItem("AVALIACAO_GENERO");
-                let generoNome = sessionStorage.getItem("AVALIACAO_GENERO_NOME") || genero;
+                let generoNome = sessionStorage.getItem("AVALIACAO_GENERO_NOME") || traduzirGeneroDashboard(genero || "");
                 let idUsuario = sessionStorage.getItem("ID_USUARIO");
 
                 if (!orcamento || !genero) {
@@ -705,44 +708,20 @@
                     return;
                 }
 
-                const moeda = new Intl.NumberFormat('pt-BR', {
-                    style: 'currency', currency: 'USD', maximumFractionDigits: 0
-                });
                 const resumo = [
                     `Gênero: ${generoNome}`,
-                    `Orçamento: ${moeda.format(Number(orcamento.replace(/\D/g, "")))}`
+                    `Orçamento: ${formatarValorDashboard(orcamento)}`
                 ];
-                if (receita) resumo.push(`Receita desejada: ${moeda.format(Number(receita))}`);
+                if (receita) resumo.push(`Receita desejada: ${formatarValorDashboard(receita)}`);
                 document.getElementById("detalhesAvaliacao").textContent = resumo.join(' · ');
 
                 carregarKpiRisco(idUsuario, genero, orcamento);
                 carregarKpiRoiMediano(genero, orcamento);
-                carregarGraficoDispersao(genero, orcamento, receita, generoNome);
+                carregarGraficoDispersao(genero, orcamento, receita);
             });
 
             // ---------- KPI: receita mediana no recorte analisado ----------
             document.addEventListener("DOMContentLoaded", plotarKpiReceitaMediana);
-
-        function formatarMilhoes(valor) {
-    let numero = Number(valor);
-    if (!Number.isFinite(numero)) {
-        return "--";
-    }
-
-    let sinal = "";
-    if (numero < 0) {
-        sinal = "-";
-        numero = Math.abs(numero);
-    }
-
-    if (numero >= 1000000000) {
-        let bilhoes = numero / 1000000000;
-        return sinal + "US$ " + bilhoes.toFixed(1).replace(".", ",") + " bi";
-    }
-
-    let milhoes = numero / 1000000;
-    return sinal + "US$ " + milhoes.toFixed(1).replace(".", ",") + " mi";
-}
 
             function plotarKpiReceitaMediana() {
                 let genero = sessionStorage.getItem("AVALIACAO_GENERO");
@@ -777,10 +756,13 @@
                         }
 
                         let dados = retorno.dados;
-                        infoKpiReceitaMediana.innerHTML = formatarMilhoes(dados.receitaMediana);
+                        infoKpiReceitaMediana.textContent = formatarValorDashboard(dados.receitaMediana);
+                        infoKpiReceitaMediana.closest(".box-kpi3").querySelector(".info-dica").dataset.dica =
+                            "Mediana da receita de " + dados.quantidadeFilmes.toLocaleString("pt-BR") +
+                            " filmes com orçamento de 60% a 100% do valor avaliado. A meta serve de referência para a diferença exibida.";
 
-                        let textoDiferenca = formatarMilhoes(dados.diferenca);
-                        let textoDesejada = formatarMilhoes(dados.receitaDesejada);
+                        let textoDiferenca = formatarValorDashboard(dados.diferenca);
+                        let textoDesejada = formatarValorDashboard(dados.receitaDesejada);
 
                         if (dados.situacao == "abaixo") {
                             descricaoKpiReceitaMediana.innerHTML = textoDiferenca.toUpperCase() + " ABAIXO DA RECEITA DESEJADA (" + textoDesejada.toUpperCase() + ")";
@@ -834,7 +816,7 @@
                         }
 
                         let dados = retorno.dados;
-                        let textoReceita = formatarMilhoes(dados.receitaDesejada);
+                        let textoReceita = formatarValorDashboard(dados.receitaDesejada);
 
                         // KPI
                         infoKpiReceitaAlvo.innerHTML = dados.porcentagem + "%";

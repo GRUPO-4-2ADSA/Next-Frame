@@ -39,7 +39,8 @@ function listarRetornosDoGenero(genero) {
     let instrucao = `
         SELECT
             orcamento,
-            receita / orcamento AS retorno
+            receita / orcamento AS retorno,
+            YEAR(data_lanc) AS anoLancamento
         FROM filme
         WHERE ${FILTRO_GENERO}
           AND orcamento > 0
@@ -53,7 +54,7 @@ function listarFilmesDoRecorte(genero, orcamento) {
     const orcamentoMinimo = orcamentoNum * 0.6;
 
     let instrucao = `
-        SELECT titulo, orcamento, receita
+        SELECT titulo, orcamento, receita, YEAR(data_lanc) AS anoLancamento
         FROM filme
         WHERE ${FILTRO_GENERO}
           AND orcamento > 0
