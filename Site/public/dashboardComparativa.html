@@ -1,0 +1,1006 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Comparativa</title>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script
+        src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.2.0/dist/chartjs-plugin-datalabels.min.js"></script>
+    <link rel="stylesheet" href="css/modal-perfil.css">
+    <link rel="stylesheet" href="css/header.css">
+    <link rel="stylesheet" href="css/dashboardComparativa.css">
+    <link rel="stylesheet" href="css/footer.css">
+    <link rel="stylesheet" href="css/menuTopo.css">
+    <link rel="stylesheet" href="css/tooltip.css">
+    <link rel="stylesheet" href="css/ImprimirPdf.css">
+    <link rel="icon" type="image/x-icon" href="assets/img/fav.png">
+
+    <script src="js/formatacaoDashboard.js"></script>
+</head>
+
+<body
+    onload="plotarInfoUsuario(); registrarLog(sessionStorage.getItem('ID_USUARIO'), 'PESQUISA_DASHBOARD_COMPARATIVA', 'Consultou a dashboard comparativa')">
+
+    <!-- Navbar -->
+    <div class="header">
+        <div class="container-horizontal">
+            <a href="lobby.html">
+                <img class="logo" src="assets/img/logo.png" alt="Next Frame">
+            </a>
+
+            <ul class="navbar">
+                <li><a href="lobby.html">Início</a></li>
+                <li><a class="ativo" href="dashboardExecutiva.html">Dashboard</a></li>
+                <li><a href="analiseHistorica.html">Análise Histórica</a></li>
+                <li>
+                    <a href="#" onclick="abrirPerfilRisco(); return false;">
+                        Perfil de Risco
+                    </a>
+                </li>
+                <li class="menu-gerenciamento" style="display: none;">
+                    <a href="usuarios.html">Usuários</a>
+                </li>
+            </ul>
+
+            <div class="usuario-wrapper">
+                <a href="editarPerfil.html">
+                    <div class="container-horizontal usuario">
+                        <div class="icone-usuario">
+                            <img id="fotoPerfilHeader" src="assets/img/icon_usuario.png" alt="Usuário">
+                        </div>
+                        <p>BEM VINDO,<br>
+                            <span class="amarelo" id="infoNome">Mariana</span>
+                        </p>
+                    </div>
+                </a>
+
+                <div class="menu-usuario">
+                    <a href="editarPerfil.html" class="item-menu-usuario">EDITAR PERFIL</a>
+                    <button type="button" class="item-menu-usuario btn-sair" onclick="sair()">SAIR</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Inicio dashboard -->
+    <main class="conteudo-principal">
+        <div class="topo-dashboard">
+            <div class="topo-titulo">
+                <h1>Dashboard COMPARATIVA</h1>
+                <p>Visão geral dos dados e análises para o seu novo projeto.</p>
+            </div>
+
+            <div class="topo-acoes">
+                <button type="button" class="botao-acao" id="botaoBaixar">BAIXAR</button>
+                <a class="botao-acao" href="avaliacao.html">NOVA AVALIAÇÃO</a>
+                <a class="botao-acao menu-gerenciamento" style="display: none;"
+                    href="dashboardFinanceira.html">DASHBOARD FINANCEIRA</a>
+                <a class="botao-acao botao-dashboard-executiva" style="display: none;"
+                    href="dashboardExecutiva.html">DASHBOARD EXECUTIVA</a>
+
+                <button type="button" class="filtros-aplicados" id="filtrosBotao" onclick="alternarFiltros()">
+                    <div class="filtros-texto">
+                        <span class="filtros-titulo">Filtros aplicados</span>
+                        <span class="filtros-ver">ver filtros</span>
+                        <span class="filtros-detalhe" id="detalhesAvaliacao"></span>
+                    </div>
+                    <span class="filtros-seta">▾</span>
+                </button>
+            </div>
+        </div>
+        <!-- KPIs -->
+        <div class="kpi">
+            <div class="titulo-linha">
+                <h6 class="titulo">DESEMPENHO ENTRE GÊNEROS E INTERESSE DO PÚBLICO</h6>
+                <span class="subtitulo-kpi" id="resumoRecorte">Carregando recorte...</span>
+            </div>
+
+        </div>
+        <!-- ===== BLOCO 2 — Análise comparativa ===== -->
+        <div class="kpi bloco2">
+
+            <div class="container-kpi">
+                <div class="box-kpi4">
+                    <span class="info-dica" tabindex="0"
+                        data-dica="Posição mundial do gênero no mês mais recente da coleta.">i</span>
+                    <h6 class="titulo-kpi">INTERESSE DO PUBLICO</h6>
+                    <h5 class="informacao-kpi">--</h5>
+                    <h6 class="descricao-kpi">Carregando interesse...</h6>
+                </div>
+
+                <div class="box-kpi5">
+                    <span class="info-dica" tabindex="0"
+                        data-dica="O QUE É: o mês em que o gênero é mais buscado.&#10;COMO CALCULA: maior média mensal de interesse nos últimos 5 anos (Google Trends, escala mundial de 0 a 100).&#10;COMO LER: mostra quando o público pensa mais no gênero, mas não prova que é o melhor mês de lançamento.">i</span>
+                    <h6 class="titulo-kpi">PERÍODO DE MAIOR SAZONALIDADE</h6>
+                    <h5 class="informacao-kpi">--</h5>
+                    <h6 class="descricao-kpi">Carregando sazonalidade...</h6>
+                </div>
+
+                <div class="box-kpi6">
+                    <span class="info-dica" tabindex="0"
+                        data-dica="Posição do gênero no ranking por ROI mediano.">i</span>
+                    <h6 class="titulo-kpi">POSIÇÃO DO GÊNERO NO TOP 10 ROIS NO RECORTE ANALISADO</h6>
+                    <h5 class="informacao-kpi" id="posicaoGenero">Carregando...</h5>
+                    <h6 class="descricao-kpi" id="descricaoRanking"></h6>
+                </div>
+
+
+                <div class="box-kpi7">
+                    <span class="info-dica" tabindex="0"
+                        data-dica="O QUE É: quanto o interesse pelo gênero oscila ao longo do tempo.&#10;COMO CALCULA: interesse do mês de pico ÷ mediana dos interesses mensais dos últimos 12 meses, em uma janela móvel.&#10;COMO LER: até 1,3× é estabilidade alta; acima de 1,3× até 1,6× é média; acima de 1,6× é baixa. Quanto maior o índice, maior a concentração do interesse em determinados períodos.">
+                        i
+                    </span>
+                    <h6 class="titulo-kpi">ESTABILIDADE DO INTERESSE</h6>
+                    <h5 class="informacao-kpi" id="estabilidadeInteresse">
+                        CARREGANDO...
+                    </h5>
+                    <h6 class="descricao-kpi" id="descricaoEstabilidade">
+                        CALCULANDO ESTABILIDADE DO INTERESSE
+                    </h6>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- Interesse do público (Google Trends) + ROI por gênero -->
+        <div class="grafico">
+            <div class="container-linhas">
+                <div class="box-linha">
+                    <span class="info-dica" tabindex="0"
+                        data-dica="Cinco gêneros com maior interesse médio mundial nos 12 meses da coleta.">i</span>
+                    <h3 class="titulo-grafico">TOP 5 GÊNEROS MAIS BUSCADOS NOS ÚLTIMOS 12 MESES — GOOGLE TRENDS</h3>
+                    <p id="situacaoTop5" class="nota-grafico" role="status" hidden></p>
+                    <div class="area-linha">
+                        <canvas id="graficoInteresseAno"></canvas>
+                    </div>
+                </div>
+
+                <div class="box-roi">
+                    <span class="info-dica" tabindex="0"
+                        data-dica="ROI mediano por gênero no recorte de orçamento. O amarelo marca o gênero avaliado quando ele está no Top 10.">i</span>
+                    <h3 class="titulo-grafico">TOP 10 GÊNEROS POR ROI MEDIANO</h3>
+                    <p id="legendaGeneroRoi" hidden></p>
+                    <div class="area-roi">
+                        <canvas id="graficoRoiGenero"></canvas>
+                    </div>
+                </div>
+
+                <div class="box-linha">
+                    <span class="info-dica" tabindex="0"
+                        data-dica="As linhas cinza mostram os anos, do mais recente ao mais antigo. A linha amarela mostra a média mensal que o KPI de sazonalidade usa.">i</span>
+                    <h3 class="titulo-grafico">INTERESSE MENSAL DO GÊNERO AVALIADO — GOOGLE TRENDS</h3>
+                    <p id="picoHistorico" class="nota-grafico" hidden></p>
+                    <div class="area-linha">
+                        <canvas id="graficoInteresseMeses"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Rodapé -->
+        <div class="rodape-dados">
+            <div class="rodape-item">
+                <h4>Dados da pesquisa</h4>
+                <p id="dadosPesquisa" role="status">Carregando dados da pesquisa...</p>
+            </div>
+            <div class="rodape-item">
+                <h4>Fontes dos dados</h4>
+                <p id="fonteFilmes">Catálogo de filmes da NextFrame (MySQL).</p>
+                <p id="fonteInteresse" hidden>Google Trends · Coleta mundial armazenada no MySQL.</p>
+            </div>
+            <div class="rodape-item">
+                <h4>Período analisado</h4>
+                <p id="periodoFilmes">Carregando período dos filmes...</p>
+                <p id="periodoInteresse">Carregando período do Google Trends...</p>
+            </div>
+        </div>
+
+        <div class="footer">
+
+            <div class="container-horizontal footer-infos">
+                <p>
+                    A Next Frame utiliza dados históricos do cinema para <br>
+                    transformar informações sobre filmes em análises <br>
+                    que ajudam a avaliar novas produções.
+                </p>
+
+                <img src="assets/img/logo_footer.png">
+
+                <h2>Acompanhe nossas redes <br> <img class="icon-redes" src="assets/img/redes_socias.png"></h2>
+            </div>
+
+            <div class="container creditos">
+                <hr class="linha">
+                <h6>© 2026 Next Frame. Todos os direitos reservados.</h6>
+            </div>
+
+        </div>
+
+        <script src="./js/registrarLog.js"></script>
+        <script src="./js/infoSessao.js"></script>
+
+        <script>
+
+            var cargo = sessionStorage.getItem("CARGO_USUARIO");
+
+            document.addEventListener("DOMContentLoaded", function () {
+                let orcamento = sessionStorage.getItem("ORCAMENTO_USUARIO");
+                let receita = sessionStorage.getItem("AVALIACAO_RECEITA");
+                let genero = sessionStorage.getItem("AVALIACAO_GENERO");
+                let generoNome = sessionStorage.getItem("AVALIACAO_GENERO_NOME") || traduzirGeneroDashboard(genero || "");
+
+                if (!orcamento || !genero) {
+                    window.location.href = "avaliacao.html";
+                    return;
+                }
+
+                const resumo = [
+                    `Gênero: ${generoNome}`,
+                    `Orçamento: ${formatarValorDashboard(orcamento)}`
+                ];
+
+                if (receita) {
+                    resumo.push(`Receita desejada: ${formatarValorDashboard(receita)}`);
+                }
+
+                document.getElementById("detalhesAvaliacao").textContent = resumo.join(' · ');
+            });
+
+            // ---------- Verificação do perfil do usuário ----------
+            document.addEventListener("DOMContentLoaded", function () {
+                let cargo = sessionStorage.getItem("CARGO_USUARIO");
+                if (cargo === "Gestor") {
+                    let itens = document.querySelectorAll(".menu-gerenciamento");
+                    for (let i = 0; i < itens.length; i++) {
+                        itens[i].style.display = "";
+                    }
+                }
+            });
+
+            if (cargo === "Gestor" || cargo === "Produtor Executivo") {
+                document.querySelector(".botao-dashboard-executiva").style.display = "inline-flex";
+            }
+
+            // ---------- Botão Ver filtros: Alternar entre aberto e fechado ----------
+            function alternarFiltros() {
+                let botao = document.getElementById('filtrosBotao');
+                botao.classList.toggle('aberto');
+            }
+            // ---------- Botão Baixar: gera o PDF em página única ----------
+            function baixarPdf() {
+                let area = document.querySelector('.conteudo-principal');
+
+                // mede o conteúdo que vai para o PDF
+                let largura = Math.ceil(area.offsetWidth); // offsetWidth e offsetHeight pegam a largura e a altura do elemento; Math.ceil arredonda para cima
+                let alturaConteudo = Math.ceil(area.offsetHeight);
+
+                // a página ganha uma folga de 40px, porque o layout de impressão pode ficar alguns pixels maior que o da tela
+                let alturaPagina = alturaConteudo + 40;
+
+                // cria uma tag style com id (para achar depois) e define o tamanho da página e a altura máxima do conteúdo
+                let estilo = document.createElement('style');
+                estilo.id = 'estiloPaginaPdf';
+                estilo.textContent =
+                    '@page { size: ' + largura + 'px ' + alturaPagina + 'px; margin: 0; }' +
+                    '@media print { html, body { height: ' + (alturaConteudo + 20) + 'px; overflow: hidden; } }';
+
+                // insere a tag no head para ser usada na impressão e chama a impressão
+                document.head.appendChild(estilo);
+                window.print();
+            }
+
+            // depois de imprimir, remove a tag temporaria que foi criada e inserida no head
+            window.addEventListener('afterprint', function () {
+                let estilo = document.getElementById('estiloPaginaPdf');
+                if (estilo) {
+                    estilo.remove();
+                }
+            });
+
+            document.getElementById('botaoBaixar').addEventListener('click', baixarPdf);
+
+            // ---------- Padrões do Chart.js ----------
+            Chart.defaults.color = '#ffffff';
+            Chart.defaults.font.family = 'Arial, sans-serif';
+            const fonteGrafico = { size: 14, weight: 'bold' };
+            const corGrade = '#46413b';
+            const corDestaque = '#ffc400';
+            const coresRankingRoi = ['#ffffff', '#4d4d4d'];
+            const tracosLinha = [[], [12, 5], [3, 5], [12, 5, 3, 5], [6, 5]];
+
+            const paletaCinza = ['#ffffff', '#e5e5e5', '#cfcfcf', '#b9b9b9', '#a3a3a3'];
+
+            // Degradê do gráfico de ROI: 10 cinzas neutros, um por barra do top 10
+
+            function tomDegradeRoi(posicao) {
+                return paletaDegradeRoi[Math.min(posicao, paletaDegradeRoi.length - 1)];
+            }
+
+            // Cores base de cada barra (preenchidas em carregarDadosComparativa)
+            let coresBaseRoi = [];
+
+            // Clareia (fator > 0) ou escurece (fator < 0) uma cor hex
+            function ajustarCor(hex, fator) {
+                let r = parseInt(hex.substring(1, 3), 16);
+                let g = parseInt(hex.substring(3, 5), 16);
+                let b = parseInt(hex.substring(5, 7), 16);
+
+                let alvo = fator >= 0 ? 255 : 0;
+                let f = Math.abs(fator);
+
+                r = Math.round(r + (alvo - r) * f);
+                g = Math.round(g + (alvo - g) * f);
+                b = Math.round(b + (alvo - b) * f);
+
+                return `rgb(${r}, ${g}, ${b})`;
+            }
+
+
+            /* ---------- PALETA DO GRÁFICO ROI ---------- */
+
+            let paletaDegradeRoi = [
+                '#B07878',
+                '#D0A6A6',
+                '#EBD5D5',
+                '#FFFFFF',
+                '#D9D9D9',
+                '#B6B6B6',
+                '#999999',
+                '#7E7E7E',
+                '#636363',
+                '#4C4C4C'
+            ];
+            function tomDegradeRoi(posicao) {
+                let indice = Math.max(
+                    0,
+                    Math.min(posicao, paletaDegradeRoi.length - 1)
+                );
+
+                return paletaDegradeRoi[indice];
+            }
+
+            function ajustarCor(hex, fator) {
+                let r = parseInt(hex.substring(1, 3), 16);
+                let g = parseInt(hex.substring(3, 5), 16);
+                let b = parseInt(hex.substring(5, 7), 16);
+
+                let alvo = fator >= 0 ? 255 : 0;
+                let f = Math.abs(fator);
+
+                r = Math.round(r + (alvo - r) * f);
+                g = Math.round(g + (alvo - g) * f);
+                b = Math.round(b + (alvo - b) * f);
+
+                return `rgb(${r}, ${g}, ${b})`;
+            }
+
+
+            function tomCinza(posicao) {
+                return paletaCinza[posicao % paletaCinza.length];
+            }
+
+            // Séries mensais do Google Trends (Jan a Dez + Jan do próximo ano)
+            let mesesRotulos = ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'];
+
+            // Rótulos simples para os últimos 12 meses do Top 5
+
+
+            // 1.  linhas dos gráficos
+            function criarLinha(nome, valores, cor, destaque, indice = 0) {
+                return {
+                    borderDash: destaque ? [] : tracosLinha[indice],
+                    label: nome,
+                    data: valores,
+                    borderColor: cor,
+                    backgroundColor: cor,
+                    borderWidth: destaque ? 4 : 3,
+                    pointRadius: 0,
+                    pointHoverRadius: 0,
+                    tension: 0.35,
+                    order: destaque ? 0 : 1
+                };
+            }
+
+            // 2. Configuração para eixos e tooltips dos gráficos de linha
+            function obterOpcoesLinha(historico = false) {
+                return {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    interaction: { mode: 'index', intersect: false },
+                    plugins: {
+                        legend: {
+                            position: 'top',
+                            labels: {
+                                usePointStyle: true,
+                                pointStyle: 'line',
+                                pointStyleWidth: 24,
+                                color: '#ffffff',
+                                font: fonteGrafico,
+                                padding: 16,
+                                generateLabels: function (chart) {
+                                    const gerarPadrao = Chart.defaults.plugins.legend.labels.generateLabels;
+                                    return gerarPadrao(chart).map(item => {
+                                        const serie = chart.data.datasets[item.datasetIndex];
+                                        return { ...item, strokeStyle: serie.borderColor, lineWidth: serie.borderWidth };
+                                    });
+                                }
+                            }
+                        },
+                        tooltip: {
+                            backgroundColor: '#171413',
+                            titleColor: '#fff4d7',
+                            bodyColor: '#ffffff',
+                            titleFont: fonteGrafico,
+                            bodyFont: fonteGrafico,
+                            callbacks: {
+                                label: function (context) {
+                                    return context.dataset.label + ': ' +
+                                        context.parsed.y.toLocaleString('pt-BR', { maximumFractionDigits: 2 }) + ' pts';
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            ticks: { font: fonteGrafico, maxRotation: 0 },
+                            grid: { color: corGrade }
+                        },
+                        y: {
+                            min: 0,
+                            ...(historico ? { suggestedMax: 10 } : { max: 100 }),
+                            title: { display: true, text: 'INTERESSE (0–100)', font: fonteGrafico },
+                            ticks: { font: fonteGrafico, ...(historico ? {} : { stepSize: 20 }) },
+                            grid: { color: corGrade }
+                        }
+                    }
+                };
+            }
+
+            // ---------- 1º GRÁFICO: Top 5 Gêneros Mais Buscados ----------
+            let dadosTop5 = [
+
+            ];
+
+            var graficoInteresseAno = new Chart(document.getElementById('graficoInteresseAno'), {
+                type: 'line',
+                data: {
+                    labels: [],
+                    datasets: dadosTop5
+                },
+                options: obterOpcoesLinha()
+            });
+
+            // ---------- 2º GRÁFICO: Interesse em Terror por Mês nos últimos anos ----------
+            let dadosTerrorAnos = [
+
+            ];
+
+            var graficoInteresseMeses = new Chart(document.getElementById('graficoInteresseMeses'), {
+                type: 'line',
+                data: {
+                    labels: mesesRotulos,
+                    datasets: dadosTerrorAnos
+                },
+                options: obterOpcoesLinha(true)
+            });
+
+            // ---------- 3º GRÁFICO: Barras Horizontais — ROI Mediano por Gênero ----------
+            var graficoRoiGenero = new Chart(document.getElementById('graficoRoiGenero'), {
+                type: 'bar',
+                plugins: [ChartDataLabels],
+                data: {
+                    labels: [],
+                    datasets: [{
+                        label: 'ROI mediano (%)',
+                        data: [],
+                        backgroundColor: function (context) {
+                            return coresBaseRoi[context.dataIndex] || '#999999';
+                        },
+                        borderWidth: 0,
+                        borderRadius: 3,
+                        categoryPercentage: 0.9,
+                        barPercentage: 0.9
+                    }]
+                },
+                options: {
+                    indexAxis: 'y',
+                    layout: { padding: { left: 20, right: 58 } },
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false },
+                        datalabels: {
+                            anchor: 'end',
+                            align: 'end',
+                            color: '#ffffff',
+                            font: fonteGrafico,
+                            formatter: function (valor) {
+                                return valor + '%';
+                            }
+                        },
+                        tooltip: {
+                            backgroundColor: '#171413',
+                            titleColor: '#fff4d7',
+                            bodyColor: '#ffffff',
+                            titleFont: fonteGrafico,
+                            bodyFont: fonteGrafico,
+                            callbacks: {
+                                label: function (context) {
+                                    return 'ROI mediano: ' + context.raw + '%';
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            beginAtZero: true,
+                            title: { display: true, text: 'ROI MEDIANO (%)', font: fonteGrafico },
+                            ticks: { font: fonteGrafico },
+                            grid: { color: corGrade }
+                        },
+                        y: {
+                            ticks: {
+                                font: fonteGrafico,
+                                autoSkip: false,
+                                callback: function (valor) {
+                                    const rotulo = this.getLabelForValue(valor);
+                                    const quebra = rotulo.lastIndexOf(' ', 16);
+                                    return rotulo.length > 16 && quebra > 4
+                                        ? [rotulo.slice(0, quebra), rotulo.slice(quebra + 1)]
+                                        : rotulo;
+                                }
+                            },
+                            grid: { display: false }
+                        }
+                    }
+                }
+            });
+
+            function carregarDadosGoogleTrends() {
+                const periodoInteresse = document.getElementById("periodoInteresse");
+                const situacaoTop5 = document.getElementById("situacaoTop5");
+                var idAvaliacao = sessionStorage.getItem("ID_AVALIACAO");
+                var idUsuario = sessionStorage.getItem("ID_USUARIO");
+
+                if (!idAvaliacao || !idUsuario) {
+                    periodoInteresse.textContent = "Faça uma avaliação para consultar o Google Trends.";
+                    console.error("Avaliação ou usuário não identificado.");
+                    return;
+                }
+
+                fetch(`/dashboard-comparativa/googleTrends/${idAvaliacao}/${idUsuario}`)
+                    .then(function (resposta) {
+                        if (!resposta.ok) {
+                            throw new Error("Erro ao buscar dados do Google Trends.");
+                        }
+
+                        return resposta.json();
+                    })
+                    .then(function (dados) {
+                        const mesesDisponiveis = [...dados.top5, ...dados.historico]
+                            .map(({ data }) => String(data).slice(0, 7)).sort();
+                        const formatarMes = mes => mes.slice(5) + "/" + mes.slice(0, 4);
+                        document.getElementById("fonteInteresse").hidden = mesesDisponiveis.length === 0;
+                        periodoInteresse.textContent = mesesDisponiveis.length
+                            ? "Google Trends: " + formatarMes(mesesDisponiveis[0]) + " a " +
+                            formatarMes(mesesDisponiveis[mesesDisponiveis.length - 1]) + "."
+                            : "Google Trends sem registros disponíveis.";
+                        if (!dados.kpi) document.querySelector(".box-kpi4 .descricao-kpi").textContent = "Sem dados de interesse na base.";
+
+                        const generoAvaliado = dados.kpi?.genero || sessionStorage.getItem("AVALIACAO_GENERO");
+                        const foraDoTop5 = generoAvaliado && dados.top5.length > 0 &&
+                            !dados.top5.some(({ genero }) => genero.toLowerCase() === generoAvaliado.toLowerCase());
+                        situacaoTop5.hidden = !foraDoTop5 && dados.top5.length > 0;
+                        situacaoTop5.textContent = foraDoTop5
+                            ? traduzirGeneroDashboard(generoAvaliado) + " não aparece neste gráfico porque ficou fora do Top 5 pelo interesse médio dos 12 meses."
+                            : "Sem dados para montar o Top 5.";
+
+                        // Atualiza o KPI de interesse do público
+                        if (dados.kpi != null) {
+                            var elementoPosicao = document.querySelector(".box-kpi4 .informacao-kpi");
+                            var elementoDescricao = document.querySelector(".box-kpi4 .descricao-kpi");
+
+                            var tituloInteresse = document.querySelector(
+                                ".box-linha:last-child .titulo-grafico"
+                            );
+
+                            tituloInteresse.textContent =
+                                "INTERESSE EM " + traduzirGeneroDashboard(dados.kpi.genero).toLocaleUpperCase("pt-BR") +
+                                " POR MÊS NOS ÚLTIMOS 5 ANOS — GOOGLE TRENDS";
+
+                            var seta = document.createElement("img");
+                            seta.alt = "";
+                            seta.className = "seta-icon";
+
+                            if (dados.kpi.movimento == "subiu") {
+                                seta.src = "assets/img/seta_cima.svg";
+                            } else if (dados.kpi.movimento == "caiu") {
+                                seta.src = "assets/img/seta_baixo.svg";
+                            }
+
+                            elementoPosicao.innerHTML = "";
+
+                            if (dados.kpi.posicaoAtual == null) {
+                                seta.style.display = "none";
+                                elementoPosicao.textContent = "FORA DO TOP 10";
+                            } else {
+                                seta.style.display = "inline";
+                                if (seta.getAttribute("src")) elementoPosicao.appendChild(seta);
+                                elementoPosicao.append(" " + dados.kpi.posicaoAtual + "º/10");
+                            }
+
+                            var diferenca = Math.abs(dados.kpi.diferenca);
+
+                            var textoPosicao = diferenca == 1
+                                ? " POSIÇÃO EM RELAÇÃO AO MÊS ANTERIOR"
+                                : " POSIÇÕES EM RELAÇÃO AO MÊS ANTERIOR";
+
+                            elementoDescricao.textContent =
+                                dados.kpi.posicaoAtual == null
+                                    ? "GÊNERO FORA DO TOP 10"
+                                    : dados.kpi.movimento == "subiu"
+                                        ? "SUBIU " + diferenca + textoPosicao
+                                        : dados.kpi.movimento == "caiu"
+                                            ? "CAIU " + diferenca + textoPosicao
+                                            : dados.kpi.movimento == "entrou"
+                                                ? "ENTROU NO TOP 10 NESTE MÊS"
+                                                : "MANTEVE A MESMA POSIÇÃO EM RELAÇÃO AO MÊS ANTERIOR";
+                            if (foraDoTop5) elementoDescricao.textContent += " · FORA DO TOP 5 DOS 12 MESES";
+                        }
+
+                        // Atualiza o gráfico Top 5 gêneros mais buscados
+                        if (dados.top5.length > 0) {
+                            var meses = [];
+                            var valoresPorGenero = {};
+                            var ordemGeneros = [];
+
+                            dados.top5.forEach(function (registro) {
+                                if (meses.indexOf(registro.data) == -1) {
+                                    meses.push(registro.data);
+                                }
+                                if (!valoresPorGenero[registro.genero]) {
+                                    valoresPorGenero[registro.genero] = {};
+                                    ordemGeneros.push(registro.genero);
+                                }
+                                valoresPorGenero[registro.genero][registro.data] = Number(registro.interesse);
+                            });
+
+                            meses.sort();
+
+                            var generoDestaque = dados.kpi != null ? dados.kpi.genero : null;
+
+                            graficoInteresseAno.data.labels = meses.map(function (data) {
+                                var partes = data.split("-");
+                                return mesesRotulos[Number(partes[1]) - 1] + "/" + partes[0].substring(2);
+                            });
+
+                            var generosGrafico = ordemGeneros.slice(0, 5);
+
+                            graficoInteresseAno.data.datasets = generosGrafico.map(function (genero, indice) {
+                                var valores = meses.map(function (data) {
+                                    var valor = valoresPorGenero[genero]
+                                        ? valoresPorGenero[genero][data]
+                                        : undefined;
+
+                                    return valor === undefined ? null : valor;
+                                });
+
+                                if (genero == generoDestaque) {
+                                    return criarLinha(traduzirGeneroDashboard(genero), valores, corDestaque, true);
+                                }
+
+                                return criarLinha(traduzirGeneroDashboard(genero), valores, tomCinza(indice), false, indice);
+                            });
+
+                            graficoInteresseAno.update();
+                        }
+
+                        var historicoPorAno = {};
+
+                        dados.historico.forEach(function (registro) {
+                            var partesData = String(registro.data).substring(0, 10).split("-");
+
+                            var ano = Number(partesData[0]);
+                            var mes = Number(partesData[1]) - 1;
+
+                            if (!historicoPorAno[ano]) {
+                                historicoPorAno[ano] = Array(12).fill(null);
+                            }
+
+                            historicoPorAno[ano][mes] = Number(registro.interesse);
+                        });
+
+                        var anos = Object.keys(historicoPorAno).sort().reverse();
+
+
+                        if (!graficoInteresseMeses || !graficoInteresseMeses.data) {
+                            console.error("Gráfico de interesse mensal não foi inicializado.");
+                            return;
+                        }
+
+                        graficoInteresseMeses.data.datasets = anos.map(function (ano, indice) {
+                            return criarLinha(ano, historicoPorAno[ano], tomCinza(indice), false, indice);
+                        });
+
+                        if (anos.length) {
+                            const medias = mesesRotulos.map((_, mes) => {
+                                const valores = anos.map(ano => historicoPorAno[ano][mes]).filter(valor => valor !== null);
+                                return valores.length ? valores.reduce((soma, valor) => soma + valor, 0) / valores.length : null;
+                            });
+                            const pico = Math.max(...medias.filter(valor => valor !== null));
+                            const mesPico = medias.indexOf(pico);
+                            const media = criarLinha("Média mensal (sazonalidade)", medias, corDestaque, true);
+                            media.tension = 0;
+                            media.pointStyle = 'circle';
+                            media.pointBorderWidth = 0;
+                            media.pointRadius = medias.map((_, mes) => mes === mesPico ? 6 : 0);
+                            media.pointHoverRadius = media.pointRadius;
+                            graficoInteresseMeses.data.datasets.unshift(media);
+                            const nota = document.getElementById("picoHistorico");
+                            nota.hidden = false;
+                            nota.textContent = "Pico da média mensal: " + mesesRotulos[mesPico] + " · " +
+                                pico.toLocaleString("pt-BR", { maximumFractionDigits: 2 }) + " de 100.";
+                        }
+                        graficoInteresseMeses.update();
+                    })
+                    .catch(function (erro) {
+                        situacaoTop5.hidden = false;
+                        situacaoTop5.textContent = "Não foi possível carregar o Top 5.";
+                        periodoInteresse.textContent = "Período do Google Trends indisponível.";
+                        document.querySelector(".box-kpi4 .descricao-kpi").textContent = "Dados de interesse indisponíveis.";
+                        console.error("Erro no Google Trends:", erro);
+                    });
+            }
+
+
+            function carregarDadosComparativa() {
+
+                var idAvaliacao = sessionStorage.getItem("ID_AVALIACAO");
+                var idUsuario = sessionStorage.getItem("ID_USUARIO");
+                console.log("ID AVALIAÇÃO:", idAvaliacao);
+                console.log("ID USUÁRIO:", idUsuario);
+
+                if (!idAvaliacao || !idUsuario) {
+                    console.error("Avaliação ou usuário não identificado.");
+                    document.getElementById("posicaoGenero").textContent = "Sem avaliação";
+                    atualizarRodapeFilmes(null, "", null, "no ranking por ROI");
+                    return;
+                }
+
+                fetch(`/dashboard-comparativa/dados/${idAvaliacao}/${idUsuario}`)
+                    .then(function (resposta) {
+                        if (!resposta.ok) {
+                            throw new Error("Erro ao buscar dados da Comparativa.");
+                        }
+
+                        return resposta.json();
+                    })
+                    .then(function (dados) {
+
+                        // Atualiza o gráfico Top 10
+                        graficoRoiGenero.data.labels = dados.top10.map(function (item, indice) {
+                            return (indice + 1) + 'º ' + traduzirGeneroDashboard(item.genero);
+                        });
+
+                        graficoRoiGenero.data.datasets[0].data = dados.top10.map(function (item) {
+                            return item.roiMediano;
+                        });
+                        // Define a cor base de cada barra (o degradê interno é aplicado em degradeBarra)
+                        coresBaseRoi = dados.top10.map(function (item, indice) {
+
+                            if (item.genero.toLowerCase() === dados.kpi.genero.toLowerCase()) {
+                                return corDestaque;
+                            }
+
+                            return tomDegradeRoi(indice);
+                        });
+
+                        graficoRoiGenero.update();
+                        // Atualiza a KPI
+                        var kpi = dados.kpi;
+                        const nome = traduzirGeneroDashboard(kpi.genero);
+                        const resumo = dados.totalFilmes.toLocaleString("pt-BR") + " filmes no ranking por ROI";
+                        document.getElementById("resumoRecorte").textContent = resumo;
+                        atualizarRodapeFilmes(dados.totalFilmes, kpi.genero, dados.periodo, "no ranking por ROI");
+                        const legenda = document.getElementById("legendaGeneroRoi");
+                        legenda.hidden = false;
+                        legenda.textContent = kpi.posicao ? "● " + nome + " — gênero avaliado" : nome + " — fora do Top 10";
+                        legenda.style.color = kpi.posicao ? corDestaque : "#d6d6d6";
+
+                        document.getElementById("posicaoGenero").textContent =
+                            kpi.posicao ? kpi.posicao + "º/10" : "FORA DO TOP 10";
+
+                        var roiGenero = kpi.roiMediano != null
+                            ? kpi.roiMediano + "%"
+                            : "Sem dados";
+
+                        var lider = kpi.lider
+                            ? traduzirGeneroDashboard(kpi.lider.genero) + " (" + kpi.lider.roiMediano + "%)"
+                            : "Sem dados";
+
+                        document.getElementById("descricaoRanking").textContent =
+                            "ROI DE " + traduzirGeneroDashboard(kpi.genero).toLocaleUpperCase("pt-BR") + ": " +
+                            roiGenero + " · LÍDER: " + lider.toUpperCase();
+
+                        // Atualiza o período do gráfico
+                        var titulo = document.querySelector(".box-roi .titulo-grafico");
+
+                        if (dados.periodo.anoInicio && dados.periodo.anoFim) {
+                            titulo.textContent =
+                                "TOP 10 GÊNEROS POR ROI MEDIANO — FILMES " +
+                                dados.periodo.anoInicio + "–" + dados.periodo.anoFim;
+                        }
+
+                    })
+                    .catch(function (erro) {
+                        atualizarRodapeFilmes(null, "", null, "no ranking por ROI");
+                        document.getElementById("resumoRecorte").textContent = "Recorte indisponível.";
+                        console.error("Erro na Dashboard Comparativa:", erro);
+                        document.getElementById("posicaoGenero").textContent =
+                            "Dados indisponíveis";
+                    });
+            }
+
+            carregarDadosComparativa();
+            carregarDadosGoogleTrends();
+
+
+            // ---------- KPI: Período de Maior Sazonalidade ----------
+
+            document.addEventListener("DOMContentLoaded", function () {
+                plotarMaiorSazonalidade();
+            });
+
+            function plotarMaiorSazonalidade() {
+
+                const genero = sessionStorage.getItem("AVALIACAO_GENERO");
+
+                const informacao = document.querySelector(
+                    ".box-kpi5 .informacao-kpi"
+                );
+
+                const descricao = document.querySelector(
+                    ".box-kpi5 .descricao-kpi"
+                );
+
+                const generosTraduzidos = {
+                    "Action": "AÇÃO",
+                    "Adventure": "AVENTURA",
+                    "Animation": "ANIMAÇÃO",
+                    "Comedy": "COMÉDIA",
+                    "Crime": "CRIME",
+                    "Documentary": "DOCUMENTÁRIO",
+                    "Drama": "DRAMA",
+                    "Family": "FAMÍLIA",
+                    "Fantasy": "FANTASIA",
+                    "History": "HISTÓRIA",
+                    "Horror": "TERROR",
+                    "Music": "MÚSICA",
+                    "Mystery": "MISTÉRIO",
+                    "Romance": "ROMANCE",
+                    "Science Fiction": "FICÇÃO CIENTÍFICA",
+                    "Thriller": "SUSPENSE",
+                    "TV Movie": "FILME PARA TV",
+                    "War": "GUERRA",
+                    "Western": "FAROESTE"
+                };
+
+                if (!genero) {
+                    informacao.textContent = "INDISPONÍVEL";
+                    descricao.textContent = "GÊNERO NÃO INFORMADO PARA AVALIAÇÃO";
+                    return;
+                }
+
+                informacao.textContent = "CARREGANDO...";
+                descricao.textContent = "CALCULANDO MAIOR SAZONALIDADE";
+
+                fetch(`/sazonalidade/maior/${encodeURIComponent(genero)}`)
+                    .then(function (resposta) {
+
+                        if (!resposta.ok) {
+                            return resposta.json().then(function (dados) {
+                                throw new Error(dados.mensagem || "Erro ao consultar sazonalidade.");
+                            });
+                        }
+
+                        return resposta.json();
+                    })
+                    .then(function (dados) {
+
+                        if (dados.erro) {
+                            throw new Error(dados.mensagem);
+                        }
+
+                        const generoTraduzido = generosTraduzidos[genero];
+
+                        if (!generoTraduzido) {
+                            throw new Error("Gênero sem tradução cadastrada.");
+                        }
+
+                        const mediaFormatada = dados.media.toLocaleString("pt-BR", { maximumFractionDigits: 2 });
+
+                        informacao.textContent = dados.nomeMes;
+
+                        descricao.textContent =
+                            `PICO DE BUSCA EM ${generoTraduzido} · ` +
+                            `MÉDIA DE ${mediaFormatada}/100 · VEJA A LINHA AMARELA NO HISTÓRICO MENSAL`;
+
+                    })
+                    .catch(function (erro) {
+
+                        console.error("Erro na KPI de sazonalidade:", erro);
+
+                        informacao.textContent = "INDISPONÍVEL";
+
+                        descricao.textContent =
+                            erro.message || "NÃO FOI POSSÍVEL CALCULAR A SAZONALIDADE.";
+                    });
+            }
+
+
+            // ---------- KPI: Estabilidade do interesse ----------
+
+            document.addEventListener("DOMContentLoaded", function () {
+                plotarEstabilidadeInteresse();
+            });
+
+            function plotarEstabilidadeInteresse() {
+
+                const genero = (sessionStorage.getItem("AVALIACAO_GENERO") || "").trim();
+
+                const informacao = document.getElementById("estabilidadeInteresse");
+                const descricao = document.getElementById("descricaoEstabilidade");
+
+                if (!genero) {
+                    informacao.textContent = "INDISPONÍVEL";
+                    descricao.textContent = "GÊNERO NÃO INFORMADO PARA A AVALIAÇÃO";
+                    console.error("KPI de estabilidade não executada: AVALIACAO_GENERO ausente ou vazio.");
+                    return;
+                }
+
+                informacao.textContent = "CARREGANDO...";
+                descricao.textContent = "CALCULANDO ESTABILIDADE DO INTERESSE";
+
+                fetch(`/sazonalidade/estabilidade/${encodeURIComponent(genero)}`)
+                    .then(function (resposta) {
+
+                        return resposta.json().then(function (dados) {
+
+                            if (!resposta.ok || dados.erro) {
+                                throw new Error(
+                                    dados.mensagem || "Erro ao consultar estabilidade."
+                                );
+                            }
+
+                            return dados;
+                        });
+                    })
+                    .then(function (dados) {
+
+                        const percentual = Math.round(dados.percentualAcimaMediana);
+
+                        informacao.textContent = dados.classificacao;
+
+                        descricao.textContent =
+                            `${dados.nomeMes} REGISTRA PICO ${percentual}% ACIMA DA MEDIANA DOS 12 MESES`;
+
+                    })
+                    .catch(function (erro) {
+
+                        console.error("Erro na KPI de estabilidade:", erro);
+
+                        informacao.textContent = "INDISPONÍVEL";
+
+                        descricao.textContent =
+                            erro.message || "NÃO FOI POSSÍVEL CALCULAR A ESTABILIDADE.";
+                    });
+            }
+
+        </script>
+    </main>
+</body>
+
+</html>

@@ -1,6 +1,6 @@
 
-// var ambiente_processo = 'producao';
-var ambiente_processo = 'desenvolvimento';
+ var ambiente_processo = 'producao';
+//var ambiente_processo = 'desenvolvimento';
 
 var caminho_env = ambiente_processo === 'producao' ? '.env' : '.env.dev';
 // Acima, temos o uso do operador ternário para definir o caminho do arquivo .env
@@ -15,8 +15,14 @@ var path = require("path");
 var indexRouter = require("./src/routes/index");
 var usuarioRouter = require("./src/routes/usuarios");
 var analiseHistoricaRouter = require("./src/routes/analiseHistorica");
+var dashboardExecutivaRouter = require("./src/routes/dashboardExecutiva");
 var avaliacaoRouter = require("./src/routes/avaliacao")
 var riscoRouter = require("./src/routes/risco")
+var recorteRouter = require("./src/routes/recorte")
+var analiseOrcamentoRouter = require("./src/routes/analiseOrcamento");
+var dashboardComparativaRouter = require("./src/routes/dashboardComparativa");
+var sazonalidadeRouter = require("./src/routes/sazonalidade");
+var logServico = require("./src/routes/logServico");
 
 var PORTA_APP = process.env.APP_PORT;
 var HOST_APP = process.env.APP_HOST;
@@ -27,14 +33,22 @@ var app = express();
 app.use(express.json());
 app.use(express.urlencoded({ extended: false }));
 app.use(express.static(path.join(__dirname, "public")));
+app.use("/recorte", recorteRouter);
 
 app.use(cors());
 
 app.use("/", indexRouter);
 app.use("/usuarios", usuarioRouter);
 app.use("/analise-historica", analiseHistoricaRouter);
+app.use("/dashboard-executiva", dashboardExecutivaRouter);
 app.use("/avaliacao", avaliacaoRouter);
 app.use("/risco", riscoRouter);
+app.use("/analise-orcamento", analiseOrcamentoRouter);
+app.use("/recorte", recorteRouter);
+app.use("/dashboardExecutiva", dashboardExecutivaRouter);
+app.use("/dashboard-comparativa", dashboardComparativaRouter);
+app.use("/sazonalidade", sazonalidadeRouter);
+app.use("/log-servico", logServico);
 
 app.listen(PORTA_APP, function () {
     console.log(`

@@ -9,6 +9,8 @@
     <link rel="stylesheet" href=" css/header.css">
     <link rel="stylesheet" href="css/footer.css">
     <title>Next Frame | Usuários</title>
+    <link rel="stylesheet" href="css/aviso.css">
+    <script src="js/aviso.js"></script>
 </head>
 <script src="js/perfilRiscoHeader.js"></script>
 
@@ -16,7 +18,7 @@
 
     <div class="header">
         <div class="container-horizontal">
-            <a href="index.html">
+            <a href="lobby.html">
                 <img class="logo" src="assets\img\logo.png">
             </a>
             <ul class="navbar">
@@ -106,7 +108,8 @@
 
     </div>
 
-    <script src="js/infoSessao.js"></script>
+    <script src="./js/registrarLog.js"></script>
+    <script src="./js/infoSessao.js"></script>
 
     <script>
         document.addEventListener("DOMContentLoaded", listarUsuarios);
@@ -215,10 +218,15 @@
                             "editarUsuario.html?id=" +
                             encodeURIComponent(usuario.id);
 
-                        card.querySelector(".btn-remover-usuario")
-                            .addEventListener("click", function () {
+                        var botaoRemover = card.querySelector(".btn-remover-usuario");
+                        botaoRemover.disabled = ehUsuarioLogado(usuario.id);
+                        if (botaoRemover.disabled) {
+                            botaoRemover.title = "Você não pode remover sua própria conta.";
+                        } else {
+                            botaoRemover.addEventListener("click", function () {
                                 excluirUsuario(usuario.id, usuario.nome);
                             });
+                        }
 
                         lista.appendChild(card);
                     });
@@ -262,7 +270,13 @@
             return partes[2] + "/" + partes[1] + "/" + partes[0];
         }
 
+        function ehUsuarioLogado(id) {
+            return String(id) === sessionStorage.getItem("ID_USUARIO");
+        }
+
         function excluirUsuario(id, nome) {
+            if (ehUsuarioLogado(id)) return;
+
             if (!confirm("Deseja excluir o usuário " + nome + "?")) {
                 return;
             }
@@ -281,13 +295,13 @@
                         return dados;
                     });
                 })
-                .then(function () {
-                    alert("Usuário excluído com sucesso!");
+                .then(async function () {
+                    await mostrarAviso("Usuário excluído com sucesso!");
                     listarUsuarios();
                 })
                 .catch(function (erro) {
                     console.error("Erro ao excluir usuário:", erro);
-                    alert(erro.message || "Não foi possível excluir o usuário.");
+                    mostrarAviso(erro.message || "Não foi possível excluir o usuário.");
                 });
         }
 

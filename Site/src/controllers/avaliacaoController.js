@@ -17,7 +17,9 @@ function salvarDash(req, res) {
         avaliacaoModel.salvarDash(idUsuario, orcamento, receita, genero)
             .then(
                 function (resultado) {
-                    res.json(resultado);
+                    res.status(200).json({
+                        idAvaliacao: resultado.insertId
+                    });
                 }
             ).catch(
                 function (erro) {
@@ -36,21 +38,13 @@ function buscarHistorico(req, res) {
     let idUsuario = req.body.idUsuarioServer;
 
     avaliacaoModel.buscarHistorico(idUsuario)
-        .then(
-            function (resultado) {
-                if (resultado.length < 1) {
-                    res.status(403).send("Você ainda não possui nenhum histórico");
-                } else {
-                    res.status(200).json(resultado);
-                }
-            }
-        ).catch(
-            function (erro) {
-                console.log(erro);
-                console.log("\nHouve um erro ao buscar o histórico! Erro: ", erro.sqlMessage);
-                res.status(500).json(erro.sqlMessage);
-            }
-        );
+        .then(function (resultado) {
+            res.status(200).json(resultado);
+        }).catch(function (erro) {
+            console.log(erro);
+            console.log("\nHouve um erro ao buscar o histórico! Erro: ", erro.sqlMessage);
+            res.status(500).json(erro.sqlMessage);
+        });
 }
 
 function excluirAvaliacao(req, res) {

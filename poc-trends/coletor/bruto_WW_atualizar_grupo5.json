@@ -1,0 +1,1119 @@
+{
+  "schema_version": "1.1",
+  "source": "explore_comparison",
+  "keywords": [
+    "/g/122hp9x6",
+    "/g/12290z2k",
+    "/g/1215clx1"
+  ],
+  "geo": "",
+  "timeframe": "today 12-m",
+  "gprop": "",
+  "fetched_at": "2026-12-06T22:12:08.052019+00:00",
+  "count": 54,
+  "averages": {
+    "/g/122hp9x6": 48,
+    "/g/12290z2k": 4,
+    "/g/1215clx1": 2
+  },
+  "interest_over_time": [
+    {
+      "date": "2025-11-30T00:00:00+00:00",
+      "values": {
+        "/g/122hp9x6": 32,
+        "/g/12290z2k": 5,
+        "/g/1215clx1": 2
+      },
+      "is_partial": false
+    },
+    {
+      "date": "2025-12-07T00:00:00+00:00",
+      "values": {
+        "/g/122hp9x6": 41,
+        "/g/12290z2k": 5,
+        "/g/1215clx1": 2
+      },
+      "is_partial": false
+    },
+    {
+      "date": "2025-12-14T00:00:00+00:00",
+      "values": {
+        "/g/122hp9x6": 59,
+        "/g/12290z2k": 5,
+        "/g/1215clx1": 2
+      },
+      "is_partial": false
+    },
+    {
+      "date": "2025-12-21T00:00:00+00:00",
+      "values": {
+        "/g/122hp9x6": 81,
+        "/g/12290z2k": 6,
+        "/g/1215clx1": 4
+      },
+      "is_partial": false
+    },
+    {
+      "date": "2025-12-28T00:00:00+00:00",
+      "values": {
+        "/g/122hp9x6": 100,
+        "/g/12290z2k": 7,
+        "/g/1215clx1": 6
+      },
+      "is_partial": false
+    },
+    {
+      "date": "2026-01-04T00:00:00+00:00",
+      "values": {
+        "/g/122hp9x6": 78,
+        "/g/12290z2k": 6,
+        "/g/1215clx1": 4
+      },
+      "is_partial": false
+    },
+    {
+      "date": "2026-01-11T00:00:00+00:00",
+      "values": {
+        "/g/122hp9x6": 52,
+        "/g/12290z2k": 6,
+        "/g/1215clx1": 3
+      },
+      "is_partial": false
+    },
+    {
+      "date": "2026-01-18T00:00:00+00:00",
+      "values": {
+        "/g/122hp9x6": 49,
+        "/g/12290z2k": 6,
+        "/g/1215clx1": 3
+      },
+      "is_partial": false
+    },
+    {
+      "date": "2026-01-25T00:00:00+00:00",
+      "values": {
+        "/g/122hp9x6": 51,
+        "/g/12290z2k": 5,
+        "/g/1215clx1": 3
+      },
+      "is_partial": false
+    },
+    {
+      "date": "2026-02-01T00:00:00+00:00",
+      "values": {
+        "/g/122hp9x6": 40,
+        "/g/12290z2k": 5,
+        "/g/1215clx1": 2
+      },
+      "is_partial": false
+    },
+    {
+      "date": "2026-02-08T00:00:00+00:00",
+      "values": {
+        "/g/122hp9x6": 43,
+        "/g/12290z2k": 5,
+        "/g/1215clx1": 2
+      },
+      "is_partial": false
+    },
+    {
+      "date": "2026-02-15T00:00:00+00:00",
+      "values": {
+        "/g/122hp9x6": 44,
+        "/g/12290z2k": 6,
+        "/g/1215clx1": 3
+      },
+      "is_partial": false
+    },
+    {
+      "date": "2026-02-22T00:00:00+00:00",
+      "values": {
+        "/g/122hp9x6": 41,
+        "/g/12290z2k": 5,
+        "/g/1215clx1": 2
+      },
+      "is_partial": false
+    },
+    {
+      "date": "2026-03-01T00:00:00+00:00",
+      "values": {
+        "/g/122hp9x6": 35,
+        "/g/12290z2k": 5,
+        "/g/1215clx1": 2
+      },
+      "is_partial": false
+    },
+    {
+      "date": "2026-03-08T00:00:00+00:00",
+      "values": {
+        "/g/122hp9x6": 34,
+        "/g/12290z2k": 5,
+        "/g/1215clx1": 2
+      },
+      "is_partial": false
+    },
+    {
+      "date": "2026-03-15T00:00:00+00:00",
+      "values": {
+        "/g/122hp9x6": 36,
+        "/g/12290z2k": 5,
+        "/g/1215clx1": 2
+      },
+      "is_partial": false
+    },
+    {
+      "date": "2026-03-22T00:00:00+00:00",
+      "values": {
+        "/g/122hp9x6": 33,
+        "/g/12290z2k": 5,
+        "/g/1215clx1": 2
+      },
+      "is_partial": false
+    },
+    {
+      "date": "2026-03-29T00:00:00+00:00",
+      "values": {
+        "/g/122hp9x6": 36,
+        "/g/12290z2k": 5,
+        "/g/1215clx1": 2
+      },
+      "is_partial": false
+    },
+    {
+      "date": "2026-04-05T00:00:00+00:00",
+      "values": {
+        "/g/122hp9x6": 35,
+        "/g/12290z2k": 5,
+        "/g/1215clx1": 2
+      },
+      "is_partial": false
+    },
+    {
+      "date": "2026-04-12T00:00:00+00:00",
+      "values": {
+        "/g/122hp9x6": 34,
+        "/g/12290z2k": 4,
+        "/g/1215clx1": 2
+      },
+      "is_partial": false
+    },
+    {
+      "date": "2026-04-19T00:00:00+00:00",
+      "values": {
+        "/g/122hp9x6": 34,
+        "/g/12290z2k": 4,
+        "/g/1215clx1": 2
+      },
+      "is_partial": false
+    },
+    {
+      "date": "2026-04-26T00:00:00+00:00",
+      "values": {
+        "/g/122hp9x6": 42,
+        "/g/12290z2k": 4,
+        "/g/1215clx1": 2
+      },
+      "is_partial": false
+    },
+    {
+      "date": "2026-05-03T00:00:00+00:00",
+      "values": {
+        "/g/122hp9x6": 38,
+        "/g/12290z2k": 4,
+        "/g/1215clx1": 1
+      },
+      "is_partial": false
+    },
+    {
+      "date": "2026-05-10T00:00:00+00:00",
+      "values": {
+        "/g/122hp9x6": 39,
+        "/g/12290z2k": 4,
+        "/g/1215clx1": 3
+      },
+      "is_partial": false
+    },
+    {
+      "date": "2026-05-17T00:00:00+00:00",
+      "values": {
+        "/g/122hp9x6": 35,
+        "/g/12290z2k": 4,
+        "/g/1215clx1": 1
+      },
+      "is_partial": false
+    },
+    {
+      "date": "2026-05-24T00:00:00+00:00",
+      "values": {
+        "/g/122hp9x6": 42,
+        "/g/12290z2k": 5,
+        "/g/1215clx1": 2
+      },
+      "is_partial": false
+    },
+    {
+      "date": "2026-05-31T00:00:00+00:00",
+      "values": {
+        "/g/122hp9x6": 45,
+        "/g/12290z2k": 4,
+        "/g/1215clx1": 2
+      },
+      "is_partial": false
+    },
+    {
+      "date": "2026-06-07T00:00:00+00:00",
+      "values": {
+        "/g/122hp9x6": 36,
+        "/g/12290z2k": 4,
+        "/g/1215clx1": 2
+      },
+      "is_partial": false
+    },
+    {
+      "date": "2026-06-14T00:00:00+00:00",
+      "values": {
+        "/g/122hp9x6": 36,
+        "/g/12290z2k": 3,
+        "/g/1215clx1": 1
+      },
+      "is_partial": false
+    },
+    {
+      "date": "2026-06-21T00:00:00+00:00",
+      "values": {
+        "/g/122hp9x6": 60,
+        "/g/12290z2k": 3,
+        "/g/1215clx1": 1
+      },
+      "is_partial": false
+    },
+    {
+      "date": "2026-06-28T00:00:00+00:00",
+      "values": {
+        "/g/122hp9x6": 42,
+        "/g/12290z2k": 4,
+        "/g/1215clx1": 1
+      },
+      "is_partial": false
+    },
+    {
+      "date": "2026-07-05T00:00:00+00:00",
+      "values": {
+        "/g/122hp9x6": 40,
+        "/g/12290z2k": 4,
+        "/g/1215clx1": 2
+      },
+      "is_partial": false
+    },
+    {
+      "date": "2026-07-12T00:00:00+00:00",
+      "values": {
+        "/g/122hp9x6": 42,
+        "/g/12290z2k": 4,
+        "/g/1215clx1": 2
+      },
+      "is_partial": false
+    },
+    {
+      "date": "2026-07-19T00:00:00+00:00",
+      "values": {
+        "/g/122hp9x6": 45,
+        "/g/12290z2k": 5,
+        "/g/1215clx1": 2
+      },
+      "is_partial": false
+    },
+    {
+      "date": "2026-07-26T00:00:00+00:00",
+      "values": {
+        "/g/122hp9x6": 49,
+        "/g/12290z2k": 5,
+        "/g/1215clx1": 2
+      },
+      "is_partial": false
+    },
+    {
+      "date": "2026-08-02T00:00:00+00:00",
+      "values": {
+        "/g/122hp9x6": 45,
+        "/g/12290z2k": 4,
+        "/g/1215clx1": 2
+      },
+      "is_partial": false
+    },
+    {
+      "date": "2026-08-09T00:00:00+00:00",
+      "values": {
+        "/g/122hp9x6": 48,
+        "/g/12290z2k": 4,
+        "/g/1215clx1": 2
+      },
+      "is_partial": false
+    },
+    {
+      "date": "2026-08-16T00:00:00+00:00",
+      "values": {
+        "/g/122hp9x6": 47,
+        "/g/12290z2k": 4,
+        "/g/1215clx1": 2
+      },
+      "is_partial": false
+    },
+    {
+      "date": "2026-08-23T00:00:00+00:00",
+      "values": {
+        "/g/122hp9x6": 43,
+        "/g/12290z2k": 4,
+        "/g/1215clx1": 2
+      },
+      "is_partial": false
+    },
+    {
+      "date": "2026-08-30T00:00:00+00:00",
+      "values": {
+        "/g/122hp9x6": 45,
+        "/g/12290z2k": 5,
+        "/g/1215clx1": 2
+      },
+      "is_partial": false
+    },
+    {
+      "date": "2026-09-06T00:00:00+00:00",
+      "values": {
+        "/g/122hp9x6": 44,
+        "/g/12290z2k": 4,
+        "/g/1215clx1": 1
+      },
+      "is_partial": false
+    },
+    {
+      "date": "2026-09-13T00:00:00+00:00",
+      "values": {
+        "/g/122hp9x6": 42,
+        "/g/12290z2k": 3,
+        "/g/1215clx1": 2
+      },
+      "is_partial": false
+    },
+    {
+      "date": "2026-09-20T00:00:00+00:00",
+      "values": {
+        "/g/122hp9x6": 44,
+        "/g/12290z2k": 4,
+        "/g/1215clx1": 2
+      },
+      "is_partial": false
+    },
+    {
+      "date": "2026-09-27T00:00:00+00:00",
+      "values": {
+        "/g/122hp9x6": 45,
+        "/g/12290z2k": 4,
+        "/g/1215clx1": 2
+      },
+      "is_partial": false
+    },
+    {
+      "date": "2026-10-04T00:00:00+00:00",
+      "values": {
+        "/g/122hp9x6": 43,
+        "/g/12290z2k": 4,
+        "/g/1215clx1": 2
+      },
+      "is_partial": false
+    },
+    {
+      "date": "2026-10-11T00:00:00+00:00",
+      "values": {
+        "/g/122hp9x6": 52,
+        "/g/12290z2k": 4,
+        "/g/1215clx1": 2
+      },
+      "is_partial": false
+    },
+    {
+      "date": "2026-10-18T00:00:00+00:00",
+      "values": {
+        "/g/122hp9x6": 71,
+        "/g/12290z2k": 4,
+        "/g/1215clx1": 2
+      },
+      "is_partial": false
+    },
+    {
+      "date": "2026-10-25T00:00:00+00:00",
+      "values": {
+        "/g/122hp9x6": 61,
+        "/g/12290z2k": 3,
+        "/g/1215clx1": 3
+      },
+      "is_partial": false
+    },
+    {
+      "date": "2026-11-01T00:00:00+00:00",
+      "values": {
+        "/g/122hp9x6": 57,
+        "/g/12290z2k": 4,
+        "/g/1215clx1": 2
+      },
+      "is_partial": false
+    },
+    {
+      "date": "2026-11-08T00:00:00+00:00",
+      "values": {
+        "/g/122hp9x6": 60,
+        "/g/12290z2k": 5,
+        "/g/1215clx1": 2
+      },
+      "is_partial": false
+    },
+    {
+      "date": "2026-11-15T00:00:00+00:00",
+      "values": {
+        "/g/122hp9x6": 55,
+        "/g/12290z2k": 4,
+        "/g/1215clx1": 2
+      },
+      "is_partial": false
+    },
+    {
+      "date": "2026-11-22T00:00:00+00:00",
+      "values": {
+        "/g/122hp9x6": 62,
+        "/g/12290z2k": 4,
+        "/g/1215clx1": 2
+      },
+      "is_partial": false
+    },
+    {
+      "date": "2026-11-29T00:00:00+00:00",
+      "values": {
+        "/g/122hp9x6": 55,
+        "/g/12290z2k": 4,
+        "/g/1215clx1": 2
+      },
+      "is_partial": false
+    },
+    {
+      "date": "2026-12-06T00:00:00+00:00",
+      "values": {
+        "/g/122hp9x6": 75,
+        "/g/12290z2k": 4,
+        "/g/1215clx1": 2
+      },
+      "is_partial": true
+    }
+  ],
+  "interest_by_region": [
+    {
+      "geo_code": "IN",
+      "geo_name": "India",
+      "values": {
+        "/g/122hp9x6": 98,
+        "/g/12290z2k": 2,
+        "/g/1215clx1": 0
+      },
+      "top_keyword": "/g/122hp9x6"
+    },
+    {
+      "geo_code": "NP",
+      "geo_name": "Nepal",
+      "values": {
+        "/g/122hp9x6": 98,
+        "/g/12290z2k": 2,
+        "/g/1215clx1": 0
+      },
+      "top_keyword": "/g/122hp9x6"
+    },
+    {
+      "geo_code": "LK",
+      "geo_name": "Sri Lanka",
+      "values": {
+        "/g/122hp9x6": 94,
+        "/g/12290z2k": 6,
+        "/g/1215clx1": 0
+      },
+      "top_keyword": "/g/122hp9x6"
+    },
+    {
+      "geo_code": "TR",
+      "geo_name": "Türkiye",
+      "values": {
+        "/g/122hp9x6": 93,
+        "/g/12290z2k": 0,
+        "/g/1215clx1": 7
+      },
+      "top_keyword": "/g/122hp9x6"
+    },
+    {
+      "geo_code": "BR",
+      "geo_name": "Brazil",
+      "values": {
+        "/g/122hp9x6": 100,
+        "/g/12290z2k": 0,
+        "/g/1215clx1": 0
+      },
+      "top_keyword": "/g/122hp9x6"
+    },
+    {
+      "geo_code": "AE",
+      "geo_name": "United Arab Emirates",
+      "values": {
+        "/g/122hp9x6": 96,
+        "/g/12290z2k": 4,
+        "/g/1215clx1": 0
+      },
+      "top_keyword": "/g/122hp9x6"
+    },
+    {
+      "geo_code": "QA",
+      "geo_name": "Qatar",
+      "values": {
+        "/g/122hp9x6": 100,
+        "/g/12290z2k": 0,
+        "/g/1215clx1": 0
+      },
+      "top_keyword": "/g/122hp9x6"
+    },
+    {
+      "geo_code": "PK",
+      "geo_name": "Pakistan",
+      "values": {
+        "/g/122hp9x6": 95,
+        "/g/12290z2k": 5,
+        "/g/1215clx1": 0
+      },
+      "top_keyword": "/g/122hp9x6"
+    },
+    {
+      "geo_code": "BD",
+      "geo_name": "Bangladesh",
+      "values": {
+        "/g/122hp9x6": 97,
+        "/g/12290z2k": 3,
+        "/g/1215clx1": 0
+      },
+      "top_keyword": "/g/122hp9x6"
+    },
+    {
+      "geo_code": "CA",
+      "geo_name": "Canada",
+      "values": {
+        "/g/122hp9x6": 96,
+        "/g/12290z2k": 4,
+        "/g/1215clx1": 0
+      },
+      "top_keyword": "/g/122hp9x6"
+    },
+    {
+      "geo_code": "CR",
+      "geo_name": "Costa Rica",
+      "values": {
+        "/g/122hp9x6": 100,
+        "/g/12290z2k": 0,
+        "/g/1215clx1": 0
+      },
+      "top_keyword": "/g/122hp9x6"
+    },
+    {
+      "geo_code": "AR",
+      "geo_name": "Argentina",
+      "values": {
+        "/g/122hp9x6": 97,
+        "/g/12290z2k": 3,
+        "/g/1215clx1": 0
+      },
+      "top_keyword": "/g/122hp9x6"
+    },
+    {
+      "geo_code": "UY",
+      "geo_name": "Uruguay",
+      "values": {
+        "/g/122hp9x6": 100,
+        "/g/12290z2k": 0,
+        "/g/1215clx1": 0
+      },
+      "top_keyword": "/g/122hp9x6"
+    },
+    {
+      "geo_code": "IE",
+      "geo_name": "Ireland",
+      "values": {
+        "/g/122hp9x6": 95,
+        "/g/12290z2k": 5,
+        "/g/1215clx1": 0
+      },
+      "top_keyword": "/g/122hp9x6"
+    },
+    {
+      "geo_code": "VE",
+      "geo_name": "Venezuela",
+      "values": {
+        "/g/122hp9x6": 100,
+        "/g/12290z2k": 0,
+        "/g/1215clx1": 0
+      },
+      "top_keyword": "/g/122hp9x6"
+    },
+    {
+      "geo_code": "CN",
+      "geo_name": "China",
+      "values": {
+        "/g/122hp9x6": 100,
+        "/g/12290z2k": 0,
+        "/g/1215clx1": 0
+      },
+      "top_keyword": "/g/122hp9x6"
+    },
+    {
+      "geo_code": "AZ",
+      "geo_name": "Azerbaijan",
+      "values": {
+        "/g/122hp9x6": 67,
+        "/g/12290z2k": 25,
+        "/g/1215clx1": 8
+      },
+      "top_keyword": "/g/122hp9x6"
+    },
+    {
+      "geo_code": "GB",
+      "geo_name": "United Kingdom",
+      "values": {
+        "/g/122hp9x6": 95,
+        "/g/12290z2k": 5,
+        "/g/1215clx1": 0
+      },
+      "top_keyword": "/g/122hp9x6"
+    },
+    {
+      "geo_code": "MX",
+      "geo_name": "Mexico",
+      "values": {
+        "/g/122hp9x6": 98,
+        "/g/12290z2k": 2,
+        "/g/1215clx1": 0
+      },
+      "top_keyword": "/g/122hp9x6"
+    },
+    {
+      "geo_code": "EC",
+      "geo_name": "Ecuador",
+      "values": {
+        "/g/122hp9x6": 100,
+        "/g/12290z2k": 0,
+        "/g/1215clx1": 0
+      },
+      "top_keyword": "/g/122hp9x6"
+    },
+    {
+      "geo_code": "US",
+      "geo_name": "United States",
+      "values": {
+        "/g/122hp9x6": 96,
+        "/g/12290z2k": 4,
+        "/g/1215clx1": 0
+      },
+      "top_keyword": "/g/122hp9x6"
+    },
+    {
+      "geo_code": "ZA",
+      "geo_name": "South Africa",
+      "values": {
+        "/g/122hp9x6": 97,
+        "/g/12290z2k": 3,
+        "/g/1215clx1": 0
+      },
+      "top_keyword": "/g/122hp9x6"
+    },
+    {
+      "geo_code": "AU",
+      "geo_name": "Australia",
+      "values": {
+        "/g/122hp9x6": 96,
+        "/g/12290z2k": 4,
+        "/g/1215clx1": 0
+      },
+      "top_keyword": "/g/122hp9x6"
+    },
+    {
+      "geo_code": "CO",
+      "geo_name": "Colombia",
+      "values": {
+        "/g/122hp9x6": 98,
+        "/g/12290z2k": 2,
+        "/g/1215clx1": 0
+      },
+      "top_keyword": "/g/122hp9x6"
+    },
+    {
+      "geo_code": "CL",
+      "geo_name": "Chile",
+      "values": {
+        "/g/122hp9x6": 96,
+        "/g/12290z2k": 3,
+        "/g/1215clx1": 1
+      },
+      "top_keyword": "/g/122hp9x6"
+    },
+    {
+      "geo_code": "KE",
+      "geo_name": "Kenya",
+      "values": {
+        "/g/122hp9x6": 100,
+        "/g/12290z2k": 0,
+        "/g/1215clx1": 0
+      },
+      "top_keyword": "/g/122hp9x6"
+    },
+    {
+      "geo_code": "PH",
+      "geo_name": "Philippines",
+      "values": {
+        "/g/122hp9x6": 92,
+        "/g/12290z2k": 8,
+        "/g/1215clx1": 0
+      },
+      "top_keyword": "/g/122hp9x6"
+    },
+    {
+      "geo_code": "PL",
+      "geo_name": "Poland",
+      "values": {
+        "/g/122hp9x6": 75,
+        "/g/12290z2k": 21,
+        "/g/1215clx1": 4
+      },
+      "top_keyword": "/g/122hp9x6"
+    },
+    {
+      "geo_code": "PE",
+      "geo_name": "Peru",
+      "values": {
+        "/g/122hp9x6": 97,
+        "/g/12290z2k": 2,
+        "/g/1215clx1": 1
+      },
+      "top_keyword": "/g/122hp9x6"
+    },
+    {
+      "geo_code": "IT",
+      "geo_name": "Italy",
+      "values": {
+        "/g/122hp9x6": 88,
+        "/g/12290z2k": 10,
+        "/g/1215clx1": 2
+      },
+      "top_keyword": "/g/122hp9x6"
+    },
+    {
+      "geo_code": "PT",
+      "geo_name": "Portugal",
+      "values": {
+        "/g/122hp9x6": 95,
+        "/g/12290z2k": 5,
+        "/g/1215clx1": 0
+      },
+      "top_keyword": "/g/122hp9x6"
+    },
+    {
+      "geo_code": "KZ",
+      "geo_name": "Kazakhstan",
+      "values": {
+        "/g/122hp9x6": 23,
+        "/g/12290z2k": 64,
+        "/g/1215clx1": 13
+      },
+      "top_keyword": "/g/12290z2k"
+    },
+    {
+      "geo_code": "RS",
+      "geo_name": "Serbia",
+      "values": {
+        "/g/122hp9x6": 91,
+        "/g/12290z2k": 9,
+        "/g/1215clx1": 0
+      },
+      "top_keyword": "/g/122hp9x6"
+    },
+    {
+      "geo_code": "MY",
+      "geo_name": "Malaysia",
+      "values": {
+        "/g/122hp9x6": 95,
+        "/g/12290z2k": 5,
+        "/g/1215clx1": 0
+      },
+      "top_keyword": "/g/122hp9x6"
+    },
+    {
+      "geo_code": "RU",
+      "geo_name": "Russia",
+      "values": {
+        "/g/122hp9x6": 34,
+        "/g/12290z2k": 44,
+        "/g/1215clx1": 22
+      },
+      "top_keyword": "/g/12290z2k"
+    },
+    {
+      "geo_code": "BY",
+      "geo_name": "Belarus",
+      "values": {
+        "/g/122hp9x6": 27,
+        "/g/12290z2k": 50,
+        "/g/1215clx1": 23
+      },
+      "top_keyword": "/g/12290z2k"
+    },
+    {
+      "geo_code": "EG",
+      "geo_name": "Egypt",
+      "values": {
+        "/g/122hp9x6": 93,
+        "/g/12290z2k": 7,
+        "/g/1215clx1": 0
+      },
+      "top_keyword": "/g/122hp9x6"
+    },
+    {
+      "geo_code": "SH",
+      "geo_name": "St. Helena, Ascension & Tristan da Cunha",
+      "values": {
+        "/g/122hp9x6": 94,
+        "/g/12290z2k": 6,
+        "/g/1215clx1": 0
+      },
+      "top_keyword": "/g/122hp9x6"
+    },
+    {
+      "geo_code": "SA",
+      "geo_name": "Saudi Arabia",
+      "values": {
+        "/g/122hp9x6": 93,
+        "/g/12290z2k": 7,
+        "/g/1215clx1": 0
+      },
+      "top_keyword": "/g/122hp9x6"
+    },
+    {
+      "geo_code": "UA",
+      "geo_name": "Ukraine",
+      "values": {
+        "/g/122hp9x6": 30,
+        "/g/12290z2k": 57,
+        "/g/1215clx1": 13
+      },
+      "top_keyword": "/g/12290z2k"
+    },
+    {
+      "geo_code": "RO",
+      "geo_name": "Romania",
+      "values": {
+        "/g/122hp9x6": 49,
+        "/g/12290z2k": 47,
+        "/g/1215clx1": 4
+      },
+      "top_keyword": "/g/122hp9x6"
+    },
+    {
+      "geo_code": "ES",
+      "geo_name": "Spain",
+      "values": {
+        "/g/122hp9x6": 81,
+        "/g/12290z2k": 15,
+        "/g/1215clx1": 4
+      },
+      "top_keyword": "/g/122hp9x6"
+    },
+    {
+      "geo_code": "KR",
+      "geo_name": "South Korea",
+      "values": {
+        "/g/122hp9x6": 75,
+        "/g/12290z2k": 12,
+        "/g/1215clx1": 13
+      },
+      "top_keyword": "/g/122hp9x6"
+    },
+    {
+      "geo_code": "NL",
+      "geo_name": "Netherlands",
+      "values": {
+        "/g/122hp9x6": 63,
+        "/g/12290z2k": 7,
+        "/g/1215clx1": 30
+      },
+      "top_keyword": "/g/122hp9x6"
+    },
+    {
+      "geo_code": "BE",
+      "geo_name": "Belgium",
+      "values": {
+        "/g/122hp9x6": 71,
+        "/g/12290z2k": 16,
+        "/g/1215clx1": 13
+      },
+      "top_keyword": "/g/122hp9x6"
+    },
+    {
+      "geo_code": "SE",
+      "geo_name": "Sweden",
+      "values": {
+        "/g/122hp9x6": 36,
+        "/g/12290z2k": 4,
+        "/g/1215clx1": 60
+      },
+      "top_keyword": "/g/1215clx1"
+    },
+    {
+      "geo_code": "DZ",
+      "geo_name": "Algeria",
+      "values": {
+        "/g/122hp9x6": 83,
+        "/g/12290z2k": 17,
+        "/g/1215clx1": 0
+      },
+      "top_keyword": "/g/122hp9x6"
+    },
+    {
+      "geo_code": "NG",
+      "geo_name": "Nigeria",
+      "values": {
+        "/g/122hp9x6": 84,
+        "/g/12290z2k": 16,
+        "/g/1215clx1": 0
+      },
+      "top_keyword": "/g/122hp9x6"
+    },
+    {
+      "geo_code": "CH",
+      "geo_name": "Switzerland",
+      "values": {
+        "/g/122hp9x6": 59,
+        "/g/12290z2k": 12,
+        "/g/1215clx1": 29
+      },
+      "top_keyword": "/g/122hp9x6"
+    },
+    {
+      "geo_code": "HU",
+      "geo_name": "Hungary",
+      "values": {
+        "/g/122hp9x6": 30,
+        "/g/12290z2k": 43,
+        "/g/1215clx1": 27
+      },
+      "top_keyword": "/g/12290z2k"
+    },
+    {
+      "geo_code": "NO",
+      "geo_name": "Norway",
+      "values": {
+        "/g/122hp9x6": 80,
+        "/g/12290z2k": 9,
+        "/g/1215clx1": 11
+      },
+      "top_keyword": "/g/122hp9x6"
+    },
+    {
+      "geo_code": "DK",
+      "geo_name": "Denmark",
+      "values": {
+        "/g/122hp9x6": 50,
+        "/g/12290z2k": 5,
+        "/g/1215clx1": 45
+      },
+      "top_keyword": "/g/122hp9x6"
+    },
+    {
+      "geo_code": "GR",
+      "geo_name": "Greece",
+      "values": {
+        "/g/122hp9x6": 91,
+        "/g/12290z2k": 9,
+        "/g/1215clx1": 0
+      },
+      "top_keyword": "/g/122hp9x6"
+    },
+    {
+      "geo_code": "AT",
+      "geo_name": "Austria",
+      "values": {
+        "/g/122hp9x6": 48,
+        "/g/12290z2k": 12,
+        "/g/1215clx1": 40
+      },
+      "top_keyword": "/g/122hp9x6"
+    },
+    {
+      "geo_code": "DE",
+      "geo_name": "Germany",
+      "values": {
+        "/g/122hp9x6": 41,
+        "/g/12290z2k": 17,
+        "/g/1215clx1": 42
+      },
+      "top_keyword": "/g/1215clx1"
+    },
+    {
+      "geo_code": "FR",
+      "geo_name": "France",
+      "values": {
+        "/g/122hp9x6": 77,
+        "/g/12290z2k": 21,
+        "/g/1215clx1": 2
+      },
+      "top_keyword": "/g/122hp9x6"
+    },
+    {
+      "geo_code": "TW",
+      "geo_name": "Taiwan",
+      "values": {
+        "/g/122hp9x6": 93,
+        "/g/12290z2k": 7,
+        "/g/1215clx1": 0
+      },
+      "top_keyword": "/g/122hp9x6"
+    },
+    {
+      "geo_code": "ID",
+      "geo_name": "Indonesia",
+      "values": {
+        "/g/122hp9x6": 94,
+        "/g/12290z2k": 2,
+        "/g/1215clx1": 4
+      },
+      "top_keyword": "/g/122hp9x6"
+    },
+    {
+      "geo_code": "IR",
+      "geo_name": "Iran",
+      "values": {
+        "/g/122hp9x6": 69,
+        "/g/12290z2k": 27,
+        "/g/1215clx1": 4
+      },
+      "top_keyword": "/g/122hp9x6"
+    },
+    {
+      "geo_code": "JP",
+      "geo_name": "Japan",
+      "values": {
+        "/g/122hp9x6": 82,
+        "/g/12290z2k": 15,
+        "/g/1215clx1": 3
+      },
+      "top_keyword": "/g/122hp9x6"
+    },
+    {
+      "geo_code": "VN",
+      "geo_name": "Vietnam",
+      "values": {
+        "/g/122hp9x6": 87,
+        "/g/12290z2k": 13,
+        "/g/1215clx1": 0
+      },
+      "top_keyword": "/g/122hp9x6"
+    }
+  ]
+}

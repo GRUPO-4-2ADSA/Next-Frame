@@ -9,6 +9,8 @@
     <link rel="stylesheet" href=" css/header.css">
     <link rel="stylesheet" href="css/footer.css">
     <title>Next Frame | Edição de Usuário</title>
+    <link rel="stylesheet" href="css/aviso.css">
+    <script src="js/aviso.js"></script>
 </head>
 <script src="js/perfilRiscoHeader.js"></script>
 
@@ -16,7 +18,7 @@
 
     <div class="header">
         <div class="container-horizontal">
-            <a href="index.html">
+            <a href="lobby.html">
                 <img class="logo" src="assets\img\logo.png">
             </a>
             <ul class="navbar">
@@ -104,7 +106,6 @@
                         <select id="cargo" name="cargo" required>
                             <option value="" disabled>Selecione o tipo de usuário</option>
                             <option value="Gestor">Gestor</option>
-                            <option value="Analista">Analista</option>
                             <option value="Produtor Executivo">Produtor Executivo</option>
                             <option value="Analista Financeiro">Analista Financeiro</option>
                         </select>
@@ -141,16 +142,17 @@
 
     </div>
 
-    <script src="js/infoSessao.js"></script>
+    <script src="./js/registrarLog.js"></script>
+    <script src="./js/infoSessao.js"></script>
 
     <script>
         var parametros = new URLSearchParams(window.location.search);
         var id = parametros.get("id");
         var usuarioAtual;
 
-        document.addEventListener("DOMContentLoaded", function () {
+        document.addEventListener("DOMContentLoaded", async function () {
             if (!id) {
-                alert("ID do usuário não informado.");
+                await mostrarAviso("ID do usuário não informado.");
                 window.location.href = "usuarios.html";
                 return;
             }
@@ -193,7 +195,7 @@
                 })
                 .catch(function (erro) {
                     console.error("Erro ao carregar usuário:", erro);
-                    alert("Não foi possível carregar os dados do usuário.");
+                    mostrarAviso("Não foi possível carregar os dados do usuário.");
                 });
 
             document.querySelector(".card-editar-usuario")
@@ -201,7 +203,7 @@
                     evento.preventDefault();
 
                     if (!usuarioAtual) {
-                        alert("Aguarde o carregamento dos dados do usuário.");
+                        mostrarAviso("Aguarde o carregamento dos dados do usuário.");
                         return;
                     }
 
@@ -229,16 +231,20 @@
                                     );
                                 }
 
+                                if (usuarioAtual.cargo != dados.cargoServer) {
+                                    registrarLog(sessionStorage.getItem("ID_USUARIO"), "ALTERACAO_CARGO", "Gestor alterou o cargo de um usuário");
+                                }
+
                                 return resultado;
                             });
                         })
-                        .then(function () {
-                            alert("Usuário atualizado com sucesso!");
+                        .then(async function () {
+                            await mostrarAviso("Usuário atualizado com sucesso!");
                             window.location.href = "usuarios.html";
                         })
                         .catch(function (erro) {
                             console.error("Erro ao editar usuário:", erro);
-                            alert(
+                            mostrarAviso(
                                 erro.message ||
                                 "Não foi possível salvar as alterações."
                             );

@@ -2,19 +2,26 @@ package org.example;
 
 import java.util.List;
 
-//TIP To <b>Run</b> code, press <shortcut actionId="Run"/> or
-// click the <icon src="AllIcons.Actions.Execute"/> icon in the gutter.
 public class Main {
     public static void main(String[] args) throws Exception {
 
         LeituraExcel leitura = new LeituraExcel();
 
-        String caminhoArquivo = "Filmes.xlsx";
+        //String caminhoArquivo = "Filmes.xlsx";
+
+        S3Service s3Service = new S3Service();
+
+        String caminhoArquivo = "/tmp/Filmes.xlsx";
+
+        try {
+            s3Service.baixarArquivo(caminhoArquivo);
+        } finally {
+            s3Service.fecharConexao();
+        }
 
         List<Filme> filmes = leitura.extracaoFilmes(caminhoArquivo);
 
         FilmeDao filmeDAO = new FilmeDao(); // objeto para aplicar o método
-
         LogCargaDao logDAO = new LogCargaDao();
 
         LogCarga logInicial = new LogCarga(
@@ -41,21 +48,23 @@ public class Main {
 
         System.out.println("Processo finalizado");
 
+        UsuarioDao usuarioDao = new UsuarioDao();
+
+        List<Usuario> usuarios = usuarioDao.listarUsuarios();
+
         Email email = new Email();
 
-        String mensagem = """
-                Olá!
-                
-                Informamos que novos filmes foram adicionados ao banco de dados do Next Frame.
-                
-                Os dados estão disponíveis para consulta e análise no sistema.
-                
-                Atenciosamente,
-                Equipe Next Frame
-                """;
-
-        email.enviarEmail("lucas.oalves@sptech.school", "Next Frame - Novos filmes adicionados", mensagem);
+        email.enviarEmailUsuarios(
+                usuarios,
+                "Novos filmes disponíveis no Next Frame!",
+                "Olá!\n\n" +
+                        "Temos novidades no Next Frame!\n\n" +
+                        "Novos filmes foram adicionados à nossa base de dados e já estão disponíveis para consulta e análise.\n\n" +
+                        "Acesse a plataforma para explorar os novos títulos, comparar informações e acompanhar os indicadores financeiros das produções.\n\n" +
+                        "Agradecemos por utilizar o Next Frame!\n\n" +
+                        "Equipe Next Frame"
+        );
 
     }
-}
 
+}

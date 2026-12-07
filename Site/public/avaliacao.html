@@ -9,6 +9,8 @@
     <link rel="stylesheet" href=" css/header.css">
     <link rel="stylesheet" href=" css/footer.css">
     <title>Next Frame | Avaliação</title>
+    <link rel="stylesheet" href="css/aviso.css">
+    <script src="js/aviso.js"></script>
 </head>
 <script src="js/perfilRiscoHeader.js"></script>
 
@@ -16,7 +18,7 @@
 
     <div class="header">
         <div class="container-horizontal">
-            <a href="index.html">
+            <a href="lobby.html">
                 <img class="logo" src="assets\img\logo.png">
             </a>
             <ul class="navbar">
@@ -76,7 +78,7 @@
         <form class="card-avaliacao">
 
             <div class="historico-dash" onclick="abriHistorico()">
-                <p>Histórico de avalições</p>
+                <p>Histórico de avaliações</p>
                 <img src="assets/img/icon_seta_preta_baixo.png" id="imgSeta">
             </div>
             <div class="container-itens" id="ContainerItens"></div>
@@ -139,7 +141,8 @@
 
 </html>
 
-<script src="js/infoSessao.js"></script>
+<script src="./js/registrarLog.js"></script>
+<script src="./js/infoSessao.js"></script>
 
 <script>
 
@@ -153,15 +156,19 @@
         let midGenero = pegarMidGenero();
 
         if (midGenero === "") {
-            alert("Escolha um gênero da lista.");
+            mostrarAviso("Escolha um gênero da lista.");
             return;
         } else if (orcamento === "") {
-            alert("Digite um valor em orçamento");
+            mostrarAviso("Digite um valor em orçamento");
             return;
         } else if (receita === "") {
-            alert("Digite um valor em receita esperada");
+            mostrarAviso("Digite um valor em receita esperada");
             return;
         }
+
+        sessionStorage.setItem("ORCAMENTO_USUARIO", iptOrcamento.value);
+        sessionStorage.setItem("RECEITA_USUARIO", receita);
+        sessionStorage.setItem("GENERO_USUARIO", genero);
 
         let cargo = sessionStorage.getItem("CARGO_USUARIO");
 
@@ -178,28 +185,38 @@
             }),
         })
             .then(function (resposta) {
-                console.log("resposta: ", resposta);
+                if (!resposta.ok) {
+                    throw new Error("Houve um erro ao salvar os dados!");
+                }
 
-                if (resposta.ok) {
-                    if (cargo === "Produtor Executivo" || cargo === "Gestor") {
-                        window.location.href = "dashboardExecutiva.html";
-                    } else if (cargo === "Produtor Financeiro") {
-                        window.location.href = "dashboardFinanceira.html";
-                    } else {
-                        alert("Cargo não identificado.");
-                    }
+                return resposta.json();
+            })
+            .then(function (dados) {
+                sessionStorage.setItem("ID_AVALIACAO", dados.idAvaliacao);
+                sessionStorage.setItem("ORCAMENTO_USUARIO", orcamento);
+                sessionStorage.setItem("AVALIACAO_RECEITA", receita);
+                sessionStorage.setItem("AVALIACAO_GENERO", genero);
+                sessionStorage.setItem("AVALIACAO_GENERO_NOME", inputGenero.value);
+
+                if (cargo === "Produtor Executivo" || cargo === "Gestor") {
+                    window.location.href = "dashboardExecutiva.html";
+                } else if (cargo === "Analista Financeiro") {
+                    window.location.href = "dashboardFinanceira.html";
                 } else {
-                    throw "Houve um erro ao salvar os dados!";
+                    mostrarAviso("Cargo não identificado.");
                 }
             })
-            .catch(function (resposta) {
-                console.log(`#ERRO: ${resposta}`);
-                alert("Erro ao efetuar o cadastro")
+            .catch(function (erro) {
+                console.log(`#ERRO: ${erro}`);
+                mostrarAviso("Erro ao efetuar o cadastro.");
             });
 
     }
 
     function buscarHistorico() {
+
+        console.log("ID_USUARIO:", sessionStorage.getItem("ID_USUARIO"));
+
         fetch("/avaliacao/buscarHistorico", {
             method: "POST",
             headers: {
@@ -209,18 +226,11 @@
                 idUsuarioServer: sessionStorage.getItem("ID_USUARIO")
             })
         }).then(function (resposta) {
-
             if (resposta.ok) {
-                resposta.json().then(json => {
+                resposta.json().then(function (json) {
                     plotarHistorico(json);
                 });
-
-            } else {
-                resposta.text().then(texto => {
-                    plotarHistorico(texto);
-                });
             }
-
         }).catch(function (erro) {
             console.log(erro);
         })
@@ -291,7 +301,7 @@
                 ContainerItens.innerHTML = "";
                 buscarHistorico();
             } else {
-                alert("Erro ao excluir a avaliação.");
+                mostrarAviso("Erro ao excluir a avaliação.");
             }
         }).catch(function (erro) {
             console.log(erro);
@@ -305,13 +315,13 @@
         let genero = pegarGeneroIngles(document.getElementById(`iptItemGenero${indice}`).value);
 
         if (orcamento === "") {
-            alert("Digite um valor em orçamento");
+            mostrarAviso("Digite um valor em orçamento");
             return;
         } else if (receita === "") {
-            alert("Digite um valor em receita esperada");
+            mostrarAviso("Digite um valor em receita esperada");
             return;
         } else if (genero === "") {
-            alert("Escolha um gênero da lista.");
+            mostrarAviso("Escolha um gênero da lista.");
             return;
         }
 
@@ -327,9 +337,9 @@
         }).then(function (resposta) {
             if (resposta.ok) {
                 buscarHistorico();
-                alert("Edição completa!");
+                mostrarAviso("Edição completa!");
             } else {
-                alert("Erro ao editar a avaliação.");
+                mostrarAviso("Erro ao editar a avaliação.");
             }
         }).catch(function (erro) {
             console.log(erro);
@@ -408,16 +418,16 @@
         { nome: "Comédia", mid: "/m/05p553", genero: "Comedy" },
         { nome: "Crime", mid: "/m/0119mbcs", genero: "Crime" },
         { nome: "Documentário", mid: "/m/0jtdp", genero: "Documentary" },
-        { nome: "Drama", mid: "drama movie", genero: "Drama" },
+        { nome: "Drama", mid: "/g/11bwdpgj8t", genero: "Drama" },
         { nome: "Família", mid: "/g/1215clx1", genero: "Family" },
         { nome: "Fantasia", mid: "/m/011869tv", genero: "Fantasy" },
         { nome: "Ficção Científica", mid: "/m/0119r056", genero: "Science Fiction" },
-        { nome: "Faroeste", mid: null, genero: "Western" },
-        { nome: "Filme para TV", mid: null, genero: "TV Movie" },
+        { nome: "Faroeste", mid: "/m/0hfjk", genero: "Western" },
+        { nome: "Filme para TV", mid: "/m/015w9s", genero: "TV Movie" },
         { nome: "Guerra", mid: "/m/082gq", genero: "War" },
-        { nome: "História", mid: null, genero: "History" },
-        { nome: "Mistério", mid: null, genero: "Mystery" },
-        { nome: "Música", mid: null, genero: "Music" },
+        { nome: "História", mid: "/g/12290z2k", genero: "History" },
+        { nome: "Mistério", mid: "/m/01199x0y", genero: "Mystery" },
+        { nome: "Música", mid: "/m/04t36", genero: "Music" },
         { nome: "Romance", mid: "/m/02l7c8", genero: "Romance" },
         { nome: "Suspense", mid: "/g/122hp9x6", genero: "Thriller" },
         { nome: "Terror", mid: "/m/03npn", genero: "Horror" }

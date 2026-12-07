@@ -8,6 +8,8 @@
     <link rel="stylesheet" href="css/header.css">
     <link rel="stylesheet" href="css/footer.css">
     <title>Next Frame</title>
+    <link rel="stylesheet" href="css/aviso.css">
+    <script src="js/aviso.js"></script>
 </head>
 
 <body>
@@ -16,7 +18,7 @@
 
         <div class="header">
             <div class="container-horizontal">
-                <a href="index.html">
+                <a href="lobby.html">
                     <img class="logo" src="assets\img\logo.png">
                 </a>
                 <a href="login.html">
@@ -43,16 +45,13 @@
                     <label for="">Senha:</label>
                     <input type="password" id="iptSenha" placeholder="Senha">
                 </div>
-            </div>
+            </div><br>
 
             <span>
                 Não possui conta??
                 <a href="cadastrar.html">Cadastre-se</a>
             </span>
             <span>
-                Esqueceu sua senha?
-                <a href="login.html">Clique aqui</a>
-            </span>
             <div class="login-mensagem" id="divMensagem"></div>
 
             <div>
@@ -89,6 +88,7 @@
 </body>
 
 </html>
+<script src="./js/registrarLog.js"></script>
 <script>
 
     function entrar() {
@@ -96,7 +96,7 @@
         let senha = iptSenha.value;
 
         if (email == "" || senha == "") {
-            alert("Os campos de email e/ou senha não foram preenchidos.")
+            mostrarAviso("Os campos de email e/ou senha não foram preenchidos.")
             return
         }
 
@@ -115,7 +115,7 @@
             if (resposta.ok) {
                 console.log(resposta);
 
-                resposta.json().then(json => {
+                resposta.json().then(async json => {
                     console.log(json);
                     console.log(JSON.stringify(json));
                     sessionStorage.setItem("ID_USUARIO", json.id);
@@ -124,7 +124,9 @@
                     sessionStorage.setItem("CARGO_USUARIO", json.cargo);
                     sessionStorage.setItem("ID_EMPRESA", json.id_empresa);
 
-                    alert("Login realizado com sucesso. Redirecionando para landpage")
+                    registrarLog(json.id, "LOGIN", "Usuário entrou no sistema");
+
+                    await mostrarAviso("Login realizado com sucesso. Redirecionando para landpage")
                     setTimeout(function () {
                         window.location.href = "lobby.html";
                     }, 1000); // apenas para exibir o loading
@@ -132,7 +134,7 @@
                 });
 
             } else {
-                alert("Houve um erro ao tentar realizar o login! \nVerifique login e/ou senha e tente novamente")
+                mostrarAviso("Houve um erro ao tentar realizar o login! \nVerifique login e/ou senha e tente novamente")
                 console.log("Houve um erro ao tentar realizar o login!");
 
                 resposta.text().then(texto => {
@@ -142,7 +144,7 @@
 
         }).catch(function (erro) {
             console.log(erro);
-            alert("Erro ao tentar conectar. Login e/ou senha inválidos!")
+            mostrarAviso("Erro ao tentar conectar. Login e/ou senha inválidos!")
         })
     }
 

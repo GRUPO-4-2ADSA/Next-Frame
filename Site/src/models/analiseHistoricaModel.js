@@ -4,7 +4,7 @@ var database = require("../database/config");
 
 
 function pesquisar(filtros) {
-    var condicoes = [];
+    var condicoes = ["f.orcamento > 100000"];
     var parametros = [];
 
     var colunas = {
@@ -38,20 +38,15 @@ function pesquisar(filtros) {
             .replace(/%/g, "=%")
             .replace(/_/g, "=_");
 
-        condicoes.push("LOWER(f.generos) LIKE ? ESCAPE '='");
+        condicoes.push("LOWER(f.genero) LIKE ? ESCAPE '='");
         parametros.push("%" + genero + "%");
     }
-
-    // Monta o WHERE somente quando existem filtros
-    var where = condicoes.length > 0
-        ? "WHERE " + condicoes.join(" AND ")
-        : "";
 
     var instrucaoSql = `
         SELECT
             f.id_filme AS id,
             f.titulo,
-            f.generos AS genero,
+            f.genero AS genero,
             f.orcamento,
             f.receita AS bilheteria,
             f.produtoras,
@@ -68,11 +63,13 @@ function pesquisar(filtros) {
                 END
             ) AS roi
         FROM filme f
-        ${where}
+        WHERE ${condicoes.join(" AND ")}
         ORDER BY
             roi DESC,
             f.receita DESC,
-            f.titulo ASC;
+            f.titulo ASC,
+            f.id_filme ASC
+        LIMIT 10;
     `;
 
     console.log("Executando pesquisa histórica:", instrucaoSql);

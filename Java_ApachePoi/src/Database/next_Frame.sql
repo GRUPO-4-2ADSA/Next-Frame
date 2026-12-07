@@ -1,7 +1,7 @@
 CREATE DATABASE IF NOT EXISTS next_frame;
 USE next_frame;
 
-CREATE TABLE Empresa (
+CREATE TABLE empresa (
   id_empresa          INT AUTO_INCREMENT PRIMARY KEY,
   nome                VARCHAR(100) NOT NULL,
   razao_social        VARCHAR(150) NOT NULL,
@@ -10,7 +10,7 @@ CREATE TABLE Empresa (
   cod_empresa		  CHAR(8) NOT NULL
 );
 
-CREATE TABLE Usuario (
+CREATE TABLE usuario (
   id_usuario    INT AUTO_INCREMENT PRIMARY KEY,
   id_empresa    INT          NOT NULL,
   nome          VARCHAR(100) NOT NULL,
@@ -20,7 +20,7 @@ CREATE TABLE Usuario (
   dt_nascimento DATE         NOT NULL,
   senha         VARCHAR(255) NOT NULL,
   ativo         TINYINT(1)   NOT NULL DEFAULT 1,
-  FOREIGN KEY (id_empresa) REFERENCES Empresa (id_empresa)
+  FOREIGN KEY (id_empresa) REFERENCES empresa (id_empresa)
 );
 
 CREATE TABLE log_carga (
@@ -47,7 +47,7 @@ CREATE TABLE log_carga (
 CREATE TABLE filme (
     id_filme INT PRIMARY KEY AUTO_INCREMENT,
     titulo VARCHAR(255) NOT NULL,
-    generos TEXT,
+    genero TEXT,
     orcamento bigint,
     receita bigint,
     roi Double,
@@ -57,7 +57,7 @@ CREATE TABLE filme (
     data_lanc DATE
 );
 
-CREATE TABLE Projeto (
+CREATE TABLE projeto (
   id_projeto     INT AUTO_INCREMENT PRIMARY KEY,
   id_empresa     INT           NOT NULL,
   titulo         VARCHAR(255)  NOT NULL,
@@ -72,19 +72,19 @@ CREATE TABLE Projeto (
   status         ENUM('Produzido','Em produção','Pendente') NOT NULL,
   dt_cadastro    DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP,
   dt_atualizacao DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-  FOREIGN KEY (id_empresa) REFERENCES Empresa (id_empresa)
+  FOREIGN KEY (id_empresa) REFERENCES empresa (id_empresa)
 );
 
-CREATE TABLE HistoricoAvaliacao (
+CREATE TABLE historicoAvaliacao (
 	id_historico 	INT AUTO_INCREMENT PRIMARY KEY,
     id_usuario		INT NOT NULL,
     orcamento 		INT NOT NULL,
     receita 		INT NOT NULL,
     genero 			VARCHAR(20) NOT NULL,
-    FOREIGN KEY (id_usuario) REFERENCES Usuario (id_usuario)
+    FOREIGN KEY (id_usuario) REFERENCES usuario (id_usuario)
 );
 
-INSERT INTO Empresa
+INSERT INTO empresa
     (nome, razao_social, cnpj, taxa_sucesso_segura, cod_empresa)
 VALUES
     ('Ibirá Filmes', 'Ibirá Produções Cinematográficas Ltda', '12345678000190', 75.50, 'IBIRA001'),
@@ -93,13 +93,13 @@ VALUES
     
     select * from usuario;
     
-    ALTER TABLE Usuario
+    ALTER TABLE usuario
 ADD COLUMN foto_perfil VARCHAR(255) NULL;
 
 SELECT * FROM filme;
 SELECT COUNT(*) FROM filme;
 
-SELECT * FROM LOG_CARGA;
+SELECT * FROM log_carga;
 
 TRUNCATE filme;
 TRUNCATE log_carga;

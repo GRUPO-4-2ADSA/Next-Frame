@@ -20,7 +20,7 @@ public class FilmeDao {
 
         String inserirSql = """
                 INSERT INTO filme
-                (titulo, generos, orcamento, receita, roi, descricao,
+                (titulo, genero, orcamento, receita, roi, descricao,
                  produtoras, idioma, data_lanc)
                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
                 """;

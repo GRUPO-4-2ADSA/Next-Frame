@@ -1,6 +1,8 @@
 package org.example;
 
 import jakarta.mail.Session; // importar a classe session da biblioteca
+
+import java.util.List;
 import java.util.Properties; // Properties é uma classe usada para guardar configurações no formato: chave valor
 
 import jakarta.mail.Message; // é uma classe da Jakarta Mail que representa uma mensagem de e-mail
@@ -51,10 +53,20 @@ public class Email {
 
         message.setSubject(assunto);
 
-        message.setText(conteudo);
+        message.setContent(conteudo, "text/html; charset=UTF-8");
 
         Transport.send(message);
 
         System.out.println("Email enviado com sucesso via JavaMail");
+    }
+
+    public void enviarEmailUsuarios(List<Usuario> usuarios, String assunto, String conteudo) throws Exception {
+
+        for (Usuario usuario : usuarios) {
+
+            if (usuario.getAtivo()) {
+                enviarEmail(usuario.getEmail(), assunto, conteudo);
+            }
+        }
     }
 }

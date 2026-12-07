@@ -305,8 +305,19 @@ li {
     transition: 0.4s;
 }
 
-.btn-remover-usuario:hover {
+.btn-remover-usuario:not(:disabled):hover {
     background-color: rgb(194, 0, 17);
+}
+
+.btn-remover-usuario:disabled {
+    background-color: #484848;
+    color: #cfcfcf;
+    cursor: not-allowed;
+}
+
+.btn-remover-usuario:disabled img {
+    filter: grayscale(1);
+    opacity: 0.65;
 }
 
 .btn-remover-usuario img {
