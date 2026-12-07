@@ -49,23 +49,17 @@ function listarRetornosDoGenero(genero) {
     return database.executar(instrucao, [genero]);
 }
 
-function listarFilmesDoRecorte(genero, orcamento) {
-    const orcamentoNum = Number(orcamento);
-    const orcamentoMinimo = orcamentoNum * 0.6;
-
+function listarFilmesDoRecorte(genero, orcamentoMin, orcamentoMax) {
     let instrucao = `
         SELECT titulo, orcamento, receita, YEAR(data_lanc) AS anoLancamento
         FROM filme
-        WHERE ${FILTRO_GENERO}
+        WHERE FIND_IN_SET(?, REPLACE(genero, ', ', ','))
           AND orcamento > 0
           AND receita > 0
-          AND orcamento >= ?
-          AND orcamento <= ?
-          LIMIT 100;
+          AND orcamento BETWEEN ? AND ?;
     `;
-    return database.executar(instrucao, [genero, orcamentoMinimo, orcamentoNum]);
+    return database.executar(instrucao, [genero, orcamentoMin, orcamentoMax]);
 }
-
 function roiMedianoPorPeriodo(genero, primeiroAno, ultimoAno) {
     // O ROI armazenado é percentual. O gráfico exibe receita/orçamento em múltiplos.
     var instrucaoSql = `

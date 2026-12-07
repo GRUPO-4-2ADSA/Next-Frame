@@ -23,7 +23,8 @@
     <script src="js/formatacaoDashboard.js"></script>
 </head>
 
-<body onload="plotarInfoUsuario(); registrarLog(sessionStorage.getItem('ID_USUARIO'), 'PESQUISA_DASHBOARD_FINANCEIRA', 'Consultou a dashboard financeira')">
+<body
+    onload="plotarInfoUsuario(); registrarLog(sessionStorage.getItem('ID_USUARIO'), 'PESQUISA_DASHBOARD_FINANCEIRA', 'Consultou a dashboard financeira')">
 
     <div class="header">
         <div class="container-horizontal">
@@ -388,7 +389,7 @@
                     document.getElementById("kpiRoiDolarValor").innerText = `${formatarX(dados.retornoMediano)}X`;
                     document.getElementById("kpiRoiDolarDescricao").innerText =
                         dados.diferencaRetorno === 0
-                            ? `PRATICAMENTE IGUAL À MEDIANA GERAL DO GÊNERO (${formatarX(dados.retornoMedianoGenero)}X)`
+                            ? `SEM MUDANÇAS SIGNIFICATIVAS COMPARADO A MEDIANA GERAL DO GÊNERO (${formatarX(dados.retornoMedianoGenero)}X)`
                             : `${sinal}${formatarX(Math.abs(dados.diferencaRetorno))}X COMPARADO COM A MEDIANA GERAL DO GÊNERO (${formatarX(dados.retornoMedianoGenero)}X)`;
                 })
                 .catch(function (erro) {
@@ -1004,6 +1005,38 @@
                 textoIndicativoOrcamento.innerHTML = "DADOS INSUFICIENTES PARA COMPARAÇÃO";
                 return;
             }
+        }
+        function formatarMilhoes(valor) {
+            let numero = Number(valor);
+            if (!Number.isFinite(numero)) {
+                return "--";
+            }
+
+            let sinal = "";
+            if (numero < 0) {
+                sinal = "-";
+                numero = Math.abs(numero);
+            }
+
+            if (numero >= 1000000000) {
+                let bilhoes = numero / 1000000000;
+                return sinal + "US$ " + bilhoes.toFixed(1).replace(".", ",") + " bi";
+            }
+
+            let milhoes = numero / 1000000;
+            return sinal + "US$ " + milhoes.toFixed(1).replace(".", ",") + " mi";
+        }
+
+        function plotarKpiMeuOrcamento(orcamento) {
+            let orcamentoLimpo = Number(String(orcamento).replace(/\D/g, ""));
+            document.getElementById("infoKpiMeuOrcamento").textContent =
+                orcamentoLimpo > 0 ? formatarMilhoes(orcamentoLimpo) : "--";
+
+            const textoIndicativoOrcamento = document.getElementById("textoIndicativoOrcamento");
+            if (!analiseOrcamento.padrao || !analiseOrcamento.mais20) {
+                textoIndicativoOrcamento.innerHTML = "DADOS INSUFICIENTES PARA COMPARAÇÃO";
+                return;
+            }
 
             let padrao = analiseOrcamento.padrao;
             let mais20 = analiseOrcamento.mais20;
@@ -1325,116 +1358,116 @@
         }
 
         // ---------- ROI mediano por período ----------
-            const filtroPeriodo = document.getElementById('filtroPeriodo');
-            const statusRoiPeriodo = document.getElementById('statusRoiPeriodo');
-            const generoRoiPeriodo = sessionStorage.getItem('AVALIACAO_GENERO');
-            const nomeGeneroRoiPeriodo = sessionStorage.getItem('AVALIACAO_GENERO_NOME') || generoRoiPeriodo;
+        const filtroPeriodo = document.getElementById('filtroPeriodo');
+        const statusRoiPeriodo = document.getElementById('statusRoiPeriodo');
+        const generoRoiPeriodo = sessionStorage.getItem('AVALIACAO_GENERO');
+        const nomeGeneroRoiPeriodo = sessionStorage.getItem('AVALIACAO_GENERO_NOME') || generoRoiPeriodo;
 
-            if (generoRoiPeriodo) {
-                document.getElementById('tituloRoiPeriodo').textContent =
-                    'ROI MEDIANO DE ' + nomeGeneroRoiPeriodo.toLocaleUpperCase('pt-BR') + ' POR PERÍODO';
-            }
+        if (generoRoiPeriodo) {
+            document.getElementById('tituloRoiPeriodo').textContent =
+                'ROI MEDIANO DE ' + nomeGeneroRoiPeriodo.toLocaleUpperCase('pt-BR') + ' POR PERÍODO';
+        }
 
-            const formatarRoiPeriodo = new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 2 });
+        const formatarRoiPeriodo = new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 2 });
 
-            const graficoRoiPeriodo = new Chart(document.getElementById('graficoRoiPeriodo'), {
-                type: 'line',
-                data: {
-                    labels: [],
-                    datasets: [{
-                        label: nomeGeneroRoiPeriodo || 'ROI mediano',
-                        data: [],
-                        borderColor: '#ff3030',
-                        backgroundColor: '#ff3030',
-                        borderWidth: 3,
-                        pointRadius: 4,
-                        pointHoverRadius: 6,
-                        tension: 0.35,
-                        spanGaps: false
-                    }]
-                },
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    plugins: {
-                        legend: { display: false },
-                        tooltip: {
-                            callbacks: {
-                                label: ({ dataset, parsed }) =>
-                                    dataset.label + ' - ROI mediano: ' + formatarRoiPeriodo.format(parsed.y) + 'X'
-                            }
-                        }
-                    },
-                    scales: {
-                        x: {
-                            title: { display: true, text: 'PERÍODO', color: '#d8d2ce' },
-                            ticks: { color: '#d8d2ce' },
-                            grid: { color: 'rgba(255, 255, 255, 0.1)' }
-                        },
-                        y: {
-                            min: 0,
-                            title: { display: true, text: 'ROI', color: '#d8d2ce' },
-                            ticks: { color: '#d8d2ce', callback: valor => formatarRoiPeriodo.format(valor) + 'X' },
-                            grid: { color: 'rgba(255, 255, 255, 0.1)' }
+        const graficoRoiPeriodo = new Chart(document.getElementById('graficoRoiPeriodo'), {
+            type: 'line',
+            data: {
+                labels: [],
+                datasets: [{
+                    label: nomeGeneroRoiPeriodo || 'ROI mediano',
+                    data: [],
+                    borderColor: '#ff3030',
+                    backgroundColor: '#ff3030',
+                    borderWidth: 3,
+                    pointRadius: 4,
+                    pointHoverRadius: 6,
+                    tension: 0.35,
+                    spanGaps: false
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: false },
+                    tooltip: {
+                        callbacks: {
+                            label: ({ dataset, parsed }) =>
+                                dataset.label + ' - ROI mediano: ' + formatarRoiPeriodo.format(parsed.y) + 'X'
                         }
                     }
-                }
-            });
-
-            let requisicaoRoiPeriodo;
-
-            async function carregarRoiPeriodo() {
-                if (!generoRoiPeriodo) {
-                    statusRoiPeriodo.hidden = false;
-                    statusRoiPeriodo.textContent = 'Faça uma avaliação para consultar o ROI mediano do gênero escolhido.';
-                    return;
-                }
-
-                requisicaoRoiPeriodo?.abort();
-                const periodoHistorico = document.getElementById("periodoRoiHistorico");
-                periodoHistorico.hidden = true;
-                const requisicao = new AbortController();
-                requisicaoRoiPeriodo = requisicao;
-                statusRoiPeriodo.hidden = false;
-                statusRoiPeriodo.textContent = 'Carregando ROI mediano…';
-                graficoRoiPeriodo.data.labels = [];
-                graficoRoiPeriodo.data.datasets[0].data = [];
-                graficoRoiPeriodo.update();
-
-                try {
-                    const parametros = new URLSearchParams({ periodo: filtroPeriodo.value, genero: generoRoiPeriodo });
-                    const resposta = await fetch('/dashboard-executiva/roi-mediano-por-periodo?' + parametros, {
-                        signal: requisicao.signal
-                    });
-                    if (!resposta.ok) throw new Error('Falha ao consultar o ROI mediano.');
-
-                    const dados = await resposta.json();
-                    if (requisicao.signal.aborted) return;
-
-                    graficoRoiPeriodo.data.labels = dados.map(({ ano }) => ano);
-                    const anosComRoi = dados.filter(({ roi }) => roi !== null).map(({ ano }) => ano);
-                    const intervalo = formatarPeriodoDashboard({
-                        anoInicio: anosComRoi[0],
-                        anoFim: anosComRoi[anosComRoi.length - 1]
-                    });
-                    periodoHistorico.hidden = false;
-                    periodoHistorico.textContent = intervalo
-                        ? "ROI histórico com dados: " + intervalo + "."
-                        : "ROI histórico sem dados para o período selecionado.";
-                    graficoRoiPeriodo.data.datasets[0].data = dados.map(({ roi }) => roi);
-                    graficoRoiPeriodo.update();
-                    statusRoiPeriodo.hidden = dados.some(({ roi }) => roi !== null);
-                    statusRoiPeriodo.textContent = statusRoiPeriodo.hidden ? '' : 'Sem dados de ROI para este período.';
-                } catch (erro) {
-                    if (requisicao.signal.aborted) return;
-                    periodoHistorico.hidden = false;
-                    periodoHistorico.textContent = "Período do ROI histórico indisponível.";
-                    statusRoiPeriodo.textContent = 'Não foi possível carregar o ROI mediano.';
+                },
+                scales: {
+                    x: {
+                        title: { display: true, text: 'PERÍODO', color: '#d8d2ce' },
+                        ticks: { color: '#d8d2ce' },
+                        grid: { color: 'rgba(255, 255, 255, 0.1)' }
+                    },
+                    y: {
+                        min: 0,
+                        title: { display: true, text: 'ROI', color: '#d8d2ce' },
+                        ticks: { color: '#d8d2ce', callback: valor => formatarRoiPeriodo.format(valor) + 'X' },
+                        grid: { color: 'rgba(255, 255, 255, 0.1)' }
+                    }
                 }
             }
+        });
 
-            filtroPeriodo.addEventListener('change', carregarRoiPeriodo);
-            carregarRoiPeriodo();
+        let requisicaoRoiPeriodo;
+
+        async function carregarRoiPeriodo() {
+            if (!generoRoiPeriodo) {
+                statusRoiPeriodo.hidden = false;
+                statusRoiPeriodo.textContent = 'Faça uma avaliação para consultar o ROI mediano do gênero escolhido.';
+                return;
+            }
+
+            requisicaoRoiPeriodo?.abort();
+            const periodoHistorico = document.getElementById("periodoRoiHistorico");
+            periodoHistorico.hidden = true;
+            const requisicao = new AbortController();
+            requisicaoRoiPeriodo = requisicao;
+            statusRoiPeriodo.hidden = false;
+            statusRoiPeriodo.textContent = 'Carregando ROI mediano…';
+            graficoRoiPeriodo.data.labels = [];
+            graficoRoiPeriodo.data.datasets[0].data = [];
+            graficoRoiPeriodo.update();
+
+            try {
+                const parametros = new URLSearchParams({ periodo: filtroPeriodo.value, genero: generoRoiPeriodo });
+                const resposta = await fetch('/dashboard-executiva/roi-mediano-por-periodo?' + parametros, {
+                    signal: requisicao.signal
+                });
+                if (!resposta.ok) throw new Error('Falha ao consultar o ROI mediano.');
+
+                const dados = await resposta.json();
+                if (requisicao.signal.aborted) return;
+
+                graficoRoiPeriodo.data.labels = dados.map(({ ano }) => ano);
+                const anosComRoi = dados.filter(({ roi }) => roi !== null).map(({ ano }) => ano);
+                const intervalo = formatarPeriodoDashboard({
+                    anoInicio: anosComRoi[0],
+                    anoFim: anosComRoi[anosComRoi.length - 1]
+                });
+                periodoHistorico.hidden = false;
+                periodoHistorico.textContent = intervalo
+                    ? "ROI histórico com dados: " + intervalo + "."
+                    : "ROI histórico sem dados para o período selecionado.";
+                graficoRoiPeriodo.data.datasets[0].data = dados.map(({ roi }) => roi);
+                graficoRoiPeriodo.update();
+                statusRoiPeriodo.hidden = dados.some(({ roi }) => roi !== null);
+                statusRoiPeriodo.textContent = statusRoiPeriodo.hidden ? '' : 'Sem dados de ROI para este período.';
+            } catch (erro) {
+                if (requisicao.signal.aborted) return;
+                periodoHistorico.hidden = false;
+                periodoHistorico.textContent = "Período do ROI histórico indisponível.";
+                statusRoiPeriodo.textContent = 'Não foi possível carregar o ROI mediano.';
+            }
+        }
+
+        filtroPeriodo.addEventListener('change', carregarRoiPeriodo);
+        carregarRoiPeriodo();
 
     </script>
 </body>

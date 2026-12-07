@@ -132,6 +132,10 @@ function classificarCorrelacao(r) {
     return "FRACA";
 }
 
+let FATOR_ORCAMENTO_MIN = 0.6;       // janela: 60% do orçamento...
+let FATOR_ORCAMENTO_MAX = 1.4;       // ...até 140% do orçamento
+let LIMITE_PONTOS_DESENHADOS = 400;  // teto de filmes normais desenhados
+
 function graficoDispersao(req, res) {
     res.set("Cache-Control", "no-store");
 
@@ -143,7 +147,10 @@ function graficoDispersao(req, res) {
         return res.status(400).json({ erro: "Informe genero e orcamento." });
     }
 
-    dashboardExecutivaModel.listarFilmesDoRecorte(genero, orcamento)
+    let orcamentoMin = Math.round(orcamento * FATOR_ORCAMENTO_MIN);
+    let orcamentoMax = Math.round(orcamento * FATOR_ORCAMENTO_MAX);
+
+    dashboardExecutivaModel.listarFilmesDoRecorte(genero, orcamentoMin, orcamentoMax)
         .then(function (resultado) {
             const periodo = obterPeriodoLancamento(resultado);
             let filmes = resultado.map(function (f) {
@@ -162,6 +169,7 @@ function graficoDispersao(req, res) {
             let y = filmes.map(function (f) { return f.receita; });
             let retornos = filmes.map(function (f) { return f.receita / f.orcamento; });
 
+            // estatística sempre com TODOS os filmes da janela
             let limites = estatistica.limitesIQR(retornos);
             let r = estatistica.correlacao(x, y);
             let reta = estatistica.regressao(x, y);
@@ -175,30 +183,44 @@ function graficoDispersao(req, res) {
                 };
             });
 
+            let outliers = pontos.filter(function (p) { return p.outlier; });
+            let normais = pontos.filter(function (p) { return !p.outlier; });
+
+            // só limita o que é DESENHADO (todos os outliers ficam)
+            if (normais.length > LIMITE_PONTOS_DESENHADOS) {
+                let passo = normais.length / LIMITE_PONTOS_DESENHADOS;
+                let amostra = [];
+                for (let i = 0; i < LIMITE_PONTOS_DESENHADOS; i++) {
+                    amostra.push(normais[Math.floor(i * passo)]);
+                }
+                normais = amostra;
+            }
+
+            let desenhados = normais.concat(outliers);
+
             let tendencia = null;
             if (reta) {
                 let menorX = Math.min(...x);
                 let maiorX = Math.max(...x);
-                let yNaReta = function (valor) { return reta.a * valor + reta.b; };
-
                 tendencia = {
-                    inicio: { x: menorX, y: yNaReta(menorX) },
-                    fim: { x: maiorX, y: yNaReta(maiorX) }
+                    inicio: { x: menorX, y: Math.round(reta.a * menorX + reta.b) },
+                    fim: { x: maiorX, y: Math.round(reta.a * maiorX + reta.b) }
                 };
             }
 
             res.json({
                 semDados: false,
                 total: filmes.length,
-                periodo,
+                desenhados: desenhados.length,
                 correlacao: r === null ? null : Number(r.toFixed(2)),
                 forca: classificarCorrelacao(r),
-                pontos: pontos,
-                totalOutliers: pontos.filter(function (p) { return p.outlier; }).length,
+                pontos: desenhados,
+                totalOutliers: outliers.length,
                 limitesRoi: {
                     min: Number(limites.min.toFixed(2)),
                     max: Number(limites.max.toFixed(2))
                 },
+                janela: { min: orcamentoMin, max: orcamentoMax },
                 tendencia: tendencia,
                 seuProjeto: { orcamento: orcamento, receita: receita }
             });
@@ -208,6 +230,7 @@ function graficoDispersao(req, res) {
             res.status(500).json({ erro: "Erro ao montar o gráfico de dispersão." });
         });
 }
+
 async function roiMedianoPorPeriodo(req, res) {
     var periodo = req.query.periodo ?? "10";
     var genero = req.query.genero;
