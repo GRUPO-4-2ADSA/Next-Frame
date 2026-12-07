@@ -62,7 +62,7 @@ function atualizarRodapeDispersao(api) {
     const intervalo = formatarPeriodoDashboard(api?.periodo);
 
     dados.textContent = Number.isFinite(api?.total)
-        ? 'Dispersão: ' + api.total.toLocaleString('pt-BR') + ' filmes plotados.'
+        ? 'Dispersão: ' + api.total.toLocaleString('pt-BR') + ' filmes analisados.'
         : 'Dados da dispersão indisponíveis.';
     lancamentos.textContent = 'Lançamentos na dispersão: ' + (intervalo || 'período indisponível') + '.';
 }

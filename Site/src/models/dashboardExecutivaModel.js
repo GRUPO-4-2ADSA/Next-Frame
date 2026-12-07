@@ -44,7 +44,8 @@ function listarRetornosDoGenero(genero) {
         FROM filme
         WHERE ${FILTRO_GENERO}
           AND orcamento > 0
-          AND receita > 0;
+          AND receita > 0
+          AND (data_lanc IS NULL OR data_lanc <= CURRENT_DATE());
     `;
     return database.executar(instrucao, [genero]);
 }
@@ -56,6 +57,7 @@ function listarFilmesDoRecorte(genero, orcamentoMin, orcamentoMax) {
         WHERE FIND_IN_SET(?, REPLACE(genero, ', ', ','))
           AND orcamento > 0
           AND receita > 0
+          AND (data_lanc IS NULL OR data_lanc <= CURRENT_DATE())
           AND orcamento BETWEEN ? AND ?;
     `;
     return database.executar(instrucao, [genero, orcamentoMin, orcamentoMax]);

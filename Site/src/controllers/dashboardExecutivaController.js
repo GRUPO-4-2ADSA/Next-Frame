@@ -212,6 +212,7 @@ function graficoDispersao(req, res) {
                 semDados: false,
                 total: filmes.length,
                 desenhados: desenhados.length,
+                periodo,
                 correlacao: r === null ? null : Number(r.toFixed(2)),
                 forca: classificarCorrelacao(r),
                 pontos: desenhados,
