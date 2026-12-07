@@ -378,7 +378,7 @@
                     document.getElementById("kpiRoiDolarValor").innerText = `${formatarX(dados.retornoMediano)}X`;
                     document.getElementById("kpiRoiDolarDescricao").innerText =
                         dados.diferencaRetorno === 0
-                            ? `PRATICAMENTE IGUAL À MEDIANA GERAL DO GÊNERO (${formatarX(dados.retornoMedianoGenero)}X)`
+                            ? `SEM MUDANÇAS SIGNIFICATIVAS COMPARADO A MEDIANA GERAL DO GÊNERO (${formatarX(dados.retornoMedianoGenero)}X)`
                             : `${sinal}${formatarX(Math.abs(dados.diferencaRetorno))}X COMPARADO COM A MEDIANA GERAL DO GÊNERO (${formatarX(dados.retornoMedianoGenero)}X)`;
                 })
                 .catch(function (erro) {
@@ -992,56 +992,80 @@
                     mostrarCenario(cenarioAtual);
                 });
         }
-        function plotarKpiMeuOrcamento(orcamento) {
-            document.getElementById("infoKpiMeuOrcamento").textContent =
-                "US$ " + Number(orcamento).toLocaleString("pt-BR");
-            const textoIndicativoOrcamento = document.getElementById("textoIndicativoOrcamento");
-            if (!analiseOrcamento.padrao || !analiseOrcamento.mais20) {
-                textoIndicativoOrcamento.innerHTML = "DADOS INSUFICIENTES PARA COMPARAÇÃO";
-                return;
-            }
 
-            let padrao = analiseOrcamento.padrao;
-            let mais20 = analiseOrcamento.mais20;
+        function formatarMilhoes(valor) {
+    let numero = Number(valor);
+    if (!Number.isFinite(numero)) {
+        return "--";
+    }
 
-            if (padrao.quantidadeFilmes === 0 || mais20.quantidadeFilmes === 0) {
-                textoIndicativoOrcamento.innerHTML = "DADOS INSUFICIENTES PARA COMPARAÇÃO";
-                return;
-            }
+    let sinal = "";
+    if (numero < 0) {
+        sinal = "-";
+        numero = Math.abs(numero);
+    }
 
-            let diferenca = mais20.porcentagemSuperavit -
-                padrao.porcentagemSuperavit;
+    if (numero >= 1000000000) {
+        let bilhoes = numero / 1000000000;
+        return sinal + "US$ " + bilhoes.toFixed(1).replace(".", ",") + " bi";
+    }
 
-            if (diferenca > 0) {
-                textoIndicativoOrcamento.innerHTML =
-                    "FAIXA +20% COM MAIOR TAXA DE SUPERÁVIT (+" +
-                    diferenca.toFixed(2).replace(".", ",") + " p.p.)";
+    let milhoes = numero / 1000000;
+    return sinal + "US$ " + milhoes.toFixed(1).replace(".", ",") + " mi";
+}
 
-            } else if (diferenca < 0) {
-                textoIndicativoOrcamento.innerHTML =
-                    "FAIXA +20% COM MENOR TAXA DE SUPERÁVIT (" +
-                    diferenca.toFixed(2).replace(".", ",") + " p.p.)";
+function plotarKpiMeuOrcamento(orcamento) {
+    let orcamentoLimpo = Number(String(orcamento).replace(/\D/g, ""));
+    document.getElementById("infoKpiMeuOrcamento").textContent =
+        orcamentoLimpo > 0 ? formatarMilhoes(orcamentoLimpo) : "--";
 
-            } else {
-                textoIndicativoOrcamento.innerHTML =
-                    "MESMA TAXA DE SUPERÁVIT NA FAIXA +20% (0 p.p.)";
-            }
+    const textoIndicativoOrcamento = document.getElementById("textoIndicativoOrcamento");
+    if (!analiseOrcamento.padrao || !analiseOrcamento.mais20) {
+        textoIndicativoOrcamento.innerHTML = "DADOS INSUFICIENTES PARA COMPARAÇÃO";
+        return;
+    }
 
-            let dica = document.getElementById("dicaOrcamento");
+    let padrao = analiseOrcamento.padrao;
+    let mais20 = analiseOrcamento.mais20;
 
-            dica.setAttribute("data-dica",
-                "Orçamento informado nos filtros.\n" +
-                "A diferença de " + Math.abs(diferenca).toFixed(2).replace(".", ",") +
-                " p.p. representa a variação na taxa de superávit entre a sua faixa (" +
-                padrao.porcentagemSuperavit.toFixed(2).replace(".", ",") + "%) e a faixa +20% (" +
-                mais20.porcentagemSuperavit.toFixed(2).replace(".", ",") + "%).\n" +
-                "Fórmula: " +
-                mais20.porcentagemSuperavit.toFixed(2).replace(".", ",") + "% − " +
-                padrao.porcentagemSuperavit.toFixed(2).replace(".", ",") + "% = " +
-                diferenca.toFixed(2).replace(".", ",") + " p.p.\n" +
-                "Base: gráfico de % de sucesso por faixa de orçamento."
-            );
-        }
+    if (padrao.quantidadeFilmes === 0 || mais20.quantidadeFilmes === 0) {
+        textoIndicativoOrcamento.innerHTML = "DADOS INSUFICIENTES PARA COMPARAÇÃO";
+        return;
+    }
+
+    let diferenca = mais20.porcentagemSuperavit -
+        padrao.porcentagemSuperavit;
+
+    if (diferenca > 0) {
+        textoIndicativoOrcamento.innerHTML =
+            "FAIXA +20% COM MAIOR TAXA DE SUPERÁVIT (+" +
+            diferenca.toFixed(2).replace(".", ",") + " p.p.)";
+
+    } else if (diferenca < 0) {
+        textoIndicativoOrcamento.innerHTML =
+            "FAIXA +20% COM MENOR TAXA DE SUPERÁVIT (" +
+            diferenca.toFixed(2).replace(".", ",") + " p.p.)";
+
+    } else {
+        textoIndicativoOrcamento.innerHTML =
+            "MESMA TAXA DE SUPERÁVIT NA FAIXA +20% (0 p.p.)";
+    }
+
+    let dica = document.getElementById("dicaOrcamento");
+
+    dica.setAttribute("data-dica",
+        "Orçamento informado nos filtros.\n" +
+        "A diferença de " + Math.abs(diferenca).toFixed(2).replace(".", ",") +
+        " p.p. representa a variação na taxa de superávit entre a sua faixa (" +
+        padrao.porcentagemSuperavit.toFixed(2).replace(".", ",") + "%) e a faixa +20% (" +
+        mais20.porcentagemSuperavit.toFixed(2).replace(".", ",") + "%).\n" +
+        "Fórmula: " +
+        mais20.porcentagemSuperavit.toFixed(2).replace(".", ",") + "% − " +
+        padrao.porcentagemSuperavit.toFixed(2).replace(".", ",") + "% = " +
+        diferenca.toFixed(2).replace(".", ",") + " p.p.\n" +
+        "Base: gráfico de % de sucesso por faixa de orçamento."
+    );
+}
 
 
         // ---------- % de sucesso por faixa de orçamento ----------
