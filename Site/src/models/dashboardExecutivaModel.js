@@ -39,22 +39,25 @@ function listarRetornosDoGenero(genero) {
     let instrucao = `
         SELECT
             orcamento,
-            receita / orcamento AS retorno
+            receita / orcamento AS retorno,
+            YEAR(data_lanc) AS anoLancamento
         FROM filme
         WHERE ${FILTRO_GENERO}
           AND orcamento > 0
-          AND receita > 0;
+          AND receita > 0
+          AND (data_lanc IS NULL OR data_lanc <= CURRENT_DATE());
     `;
     return database.executar(instrucao, [genero]);
 }
 
 function listarFilmesDoRecorte(genero, orcamentoMin, orcamentoMax) {
     let instrucao = `
-        SELECT titulo, orcamento, receita
+        SELECT titulo, orcamento, receita, YEAR(data_lanc) AS anoLancamento
         FROM filme
         WHERE FIND_IN_SET(?, REPLACE(genero, ', ', ','))
           AND orcamento > 0
           AND receita > 0
+          AND (data_lanc IS NULL OR data_lanc <= CURRENT_DATE())
           AND orcamento BETWEEN ? AND ?;
     `;
     return database.executar(instrucao, [genero, orcamentoMin, orcamentoMax]);

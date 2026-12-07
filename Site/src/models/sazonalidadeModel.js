@@ -11,30 +11,19 @@ function buscarMaiorSazonalidade(genero) {
         FROM interesse i
         INNER JOIN pesquisa_mid p
             ON i.fk_genero = p.id
-        WHERE p.nome = '${genero}'
-          AND i.data_ref >= DATE_SUB(
-              (
-                  SELECT MAX(i2.data_ref)
-                  FROM interesse i2
-                  INNER JOIN pesquisa_mid p2
-                      ON i2.fk_genero = p2.id
-                  WHERE p2.nome = '${genero}'
-              ),
-              INTERVAL 5 YEAR
-          )
-          AND i.data_ref <= (
-              SELECT MAX(i3.data_ref)
-              FROM interesse i3
-              INNER JOIN pesquisa_mid p3
-                      ON i3.fk_genero = p3.id
-              WHERE p3.nome = '${genero}'
+        WHERE p.nome = ?
+          AND i.geo = 'WW'
+          AND i.data_ref >= (
+              SELECT MAKEDATE(YEAR(MAX(data_ref)) - 4, 1)
+              FROM interesse
+              WHERE geo = 'WW'
           )
         GROUP BY MONTH(i.data_ref)
         ORDER BY media DESC, mes ASC
         LIMIT 1;
     `;
 
-    return database.executar(instrucaoSql);
+    return database.executar(instrucaoSql, [genero]);
 }
 
 function buscarEstabilidadeInteresse(genero) {

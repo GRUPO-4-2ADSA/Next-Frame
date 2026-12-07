@@ -25,6 +25,6 @@ function abrirPerfilRisco() {
         })
         .catch(function (erro) {
             console.log(erro);
-            alert("Não foi possível consultar o perfil de risco.");
+            mostrarAviso("Não foi possível consultar o perfil de risco.");
         });
 }

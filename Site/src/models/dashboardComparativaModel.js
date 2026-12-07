@@ -38,7 +38,7 @@ function buscarFilmesComparativos(orcamentoMinimo, orcamentoMaximo) {
     return database.executar(instrucaoSql, [orcamentoMinimo, orcamentoMaximo]);
 }
 
-function buscarTop5Generos(genero) {
+function buscarTop5Generos() {
     var instrucaoSql = `
         SELECT
             g.nome AS genero,
@@ -47,7 +47,7 @@ function buscarTop5Generos(genero) {
         FROM interesse i
         JOIN pesquisa_mid g
             ON i.fk_genero = g.id
-        LEFT JOIN (
+        JOIN (
             SELECT
                 i2.fk_genero,
                 AVG(i2.valor) AS media
@@ -62,12 +62,11 @@ function buscarTop5Generos(genero) {
                 INTERVAL 12 MONTH
             )
             GROUP BY i2.fk_genero
-            ORDER BY media DESC
+            ORDER BY media DESC, i2.fk_genero ASC
             LIMIT 5
         ) t
             ON t.fk_genero = i.fk_genero
         WHERE i.geo = 'WW'
-        AND (t.fk_genero IS NOT NULL OR g.nome = ?)
         AND i.data_ref > DATE_SUB(
             (
                 SELECT MAX(data_ref)
@@ -79,7 +78,7 @@ function buscarTop5Generos(genero) {
         ORDER BY t.media DESC, g.nome ASC, i.data_ref ASC;
     `;
 
-    return database.executar(instrucaoSql, [genero]);
+    return database.executar(instrucaoSql);
 }
 
 function buscarHistoricoGenero(genero) {
@@ -92,13 +91,10 @@ function buscarHistoricoGenero(genero) {
             ON i.fk_genero = g.id
         WHERE g.nome = ?
         AND i.geo = 'WW'
-        AND i.data_ref >= DATE_SUB(
-            (
-                SELECT MAX(data_ref)
-                FROM interesse
-                WHERE geo = 'WW'
-            ),
-            INTERVAL 5 YEAR
+        AND i.data_ref >= (
+            SELECT MAKEDATE(YEAR(MAX(data_ref)) - 4, 1)
+            FROM interesse
+            WHERE geo = 'WW'
         )
         ORDER BY i.data_ref ASC;
     `;

@@ -9,6 +9,8 @@
     <link rel="stylesheet" href=" css/header.css">
     <link rel="stylesheet" href=" css/footer.css">
     <title>Next Frame | Avaliação</title>
+    <link rel="stylesheet" href="css/aviso.css">
+    <script src="js/aviso.js"></script>
 </head>
 <script src="js/perfilRiscoHeader.js"></script>
 
@@ -16,7 +18,7 @@
 
     <div class="header">
         <div class="container-horizontal">
-            <a href="index.html">
+            <a href="lobby.html">
                 <img class="logo" src="assets\img\logo.png">
             </a>
             <ul class="navbar">
@@ -154,13 +156,13 @@
         let midGenero = pegarMidGenero();
 
         if (midGenero === "") {
-            alert("Escolha um gênero da lista.");
+            mostrarAviso("Escolha um gênero da lista.");
             return;
         } else if (orcamento === "") {
-            alert("Digite um valor em orçamento");
+            mostrarAviso("Digite um valor em orçamento");
             return;
         } else if (receita === "") {
-            alert("Digite um valor em receita esperada");
+            mostrarAviso("Digite um valor em receita esperada");
             return;
         }
 
@@ -201,12 +203,12 @@
                 } else if (cargo === "Analista Financeiro") {
                     window.location.href = "dashboardFinanceira.html";
                 } else {
-                    alert("Cargo não identificado.");
+                    mostrarAviso("Cargo não identificado.");
                 }
             })
             .catch(function (erro) {
                 console.log(`#ERRO: ${erro}`);
-                alert("Erro ao efetuar o cadastro.");
+                mostrarAviso("Erro ao efetuar o cadastro.");
             });
 
     }
@@ -299,7 +301,7 @@
                 ContainerItens.innerHTML = "";
                 buscarHistorico();
             } else {
-                alert("Erro ao excluir a avaliação.");
+                mostrarAviso("Erro ao excluir a avaliação.");
             }
         }).catch(function (erro) {
             console.log(erro);
@@ -313,13 +315,13 @@
         let genero = pegarGeneroIngles(document.getElementById(`iptItemGenero${indice}`).value);
 
         if (orcamento === "") {
-            alert("Digite um valor em orçamento");
+            mostrarAviso("Digite um valor em orçamento");
             return;
         } else if (receita === "") {
-            alert("Digite um valor em receita esperada");
+            mostrarAviso("Digite um valor em receita esperada");
             return;
         } else if (genero === "") {
-            alert("Escolha um gênero da lista.");
+            mostrarAviso("Escolha um gênero da lista.");
             return;
         }
 
@@ -335,9 +337,9 @@
         }).then(function (resposta) {
             if (resposta.ok) {
                 buscarHistorico();
-                alert("Edição completa!");
+                mostrarAviso("Edição completa!");
             } else {
-                alert("Erro ao editar a avaliação.");
+                mostrarAviso("Erro ao editar a avaliação.");
             }
         }).catch(function (erro) {
             console.log(erro);

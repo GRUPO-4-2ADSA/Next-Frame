@@ -57,6 +57,20 @@ function kpiRisco(req, res) {
         });
 }
 
+function obterPeriodoLancamento(filmes) {
+    let anoInicio = null;
+    let anoFim = null;
+
+    for (const filme of filmes) {
+        const ano = Number(filme.anoLancamento);
+        if (!Number.isInteger(ano) || ano <= 0) continue;
+        if (anoInicio === null || ano < anoInicio) anoInicio = ano;
+        if (anoFim === null || ano > anoFim) anoFim = ano;
+    }
+
+    return { anoInicio, anoFim };
+}
+
 function kpiRoiMediano(req, res) {
     let genero = req.query.genero;
     let orcamento = Number(req.query.orcamento);
@@ -68,14 +82,15 @@ function kpiRoiMediano(req, res) {
     dashboardExecutivaModel.listarRetornosDoGenero(genero)
         .then(function (filmes) {
             let retornosGenero = filmes.map(function (f) { return Number(f.retorno); });
-            let retornosRecorte = filmes
-                .filter(function (f) { return Number(f.orcamento) <= orcamento; })
-                .map(function (f) { return Number(f.retorno); });
+            let filmesRecorte = filmes.filter(function (f) { return Number(f.orcamento) <= orcamento; });
+            let retornosRecorte = filmesRecorte.map(function (f) { return Number(f.retorno); });
+            let periodo = obterPeriodoLancamento(filmesRecorte);
 
             if (retornosRecorte.length === 0) {
                 return res.json({
                     semDados: true,
                     totalRecorte: 0,
+                    periodo,
                     totalGenero: retornosGenero.length
                 });
             }
@@ -87,6 +102,7 @@ function kpiRoiMediano(req, res) {
             res.json({
                 semDados: false,
                 totalRecorte: retornosRecorte.length,
+                periodo,
                 totalGenero: retornosGenero.length,
                 // usados pela financeira (em "X")
                 retornoMediano: Number(medianaRecorte.toFixed(2)),
@@ -136,6 +152,7 @@ function graficoDispersao(req, res) {
 
     dashboardExecutivaModel.listarFilmesDoRecorte(genero, orcamentoMin, orcamentoMax)
         .then(function (resultado) {
+            const periodo = obterPeriodoLancamento(resultado);
             let filmes = resultado.map(function (f) {
                 return {
                     titulo: f.titulo,
@@ -145,7 +162,7 @@ function graficoDispersao(req, res) {
             });
 
             if (filmes.length === 0) {
-                return res.json({ semDados: true, total: 0 });
+                return res.json({ semDados: true, total: 0, periodo });
             }
 
             let x = filmes.map(function (f) { return f.orcamento; });
@@ -195,6 +212,7 @@ function graficoDispersao(req, res) {
                 semDados: false,
                 total: filmes.length,
                 desenhados: desenhados.length,
+                periodo,
                 correlacao: r === null ? null : Number(r.toFixed(2)),
                 forca: classificarCorrelacao(r),
                 pontos: desenhados,

@@ -30,7 +30,7 @@ function buscarReceitaMediana(req, res) {
         return res.status(400).json({ mensagem: "A receita desejada é inválida!" });
     }
 
-    recorteModel.buscarReceitasDoRecorte(genero, orcamento)
+    recorteModel.buscarReceitasDoRecorte(genero, orcamento, Math.ceil(orcamento * 3 / 5))
         .then(function (receitas) {
             if (receitas.length == 0) {
                 return res.status(404).json({

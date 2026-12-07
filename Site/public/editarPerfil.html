@@ -9,6 +9,8 @@
     <link rel="stylesheet" href=" css/header.css">
     <link rel="stylesheet" href="css/footer.css">
     <title>Next Frame | Edição de Perfil</title>
+    <link rel="stylesheet" href="css/aviso.css">
+    <script src="js/aviso.js"></script>
 </head>
 <script src="js/perfilRiscoHeader.js"></script>
 
@@ -16,7 +18,7 @@
 
     <div class="header">
         <div class="container-horizontal">
-            <a href="index.html">
+            <a href="lobby.html">
                 <img class="logo" src="assets\img\logo.png">
             </a>
             <ul class="navbar">
@@ -228,7 +230,7 @@
             var confirmarSenha = document.getElementById("confirmarSenha").value;
 
             if (senha !== confirmarSenha) {
-                alert("As senhas não coincidem!");
+                mostrarAviso("As senhas não coincidem!");
                 return;
             }
 
@@ -245,15 +247,15 @@
                     senhaServer: senha
                 })
             })
-                .then(function (resposta) {
+                .then(async function (resposta) {
                     if (resposta.ok) {
-                        alert("Perfil atualizado com sucesso!");
+                        await mostrarAviso("Perfil atualizado com sucesso!");
                         document.getElementById("nomeExibido").innerHTML = nome;
                         sessionStorage.setItem("NOME_USUARIO", nome);
                         window.location.href = "editarPerfil.html";
                         plotarInfoUsuario();
                     } else {
-                        alert("Erro ao atualizar perfil.");
+                        mostrarAviso("Erro ao atualizar perfil.");
                     }
                 })
                 .catch(function (erro) {
@@ -288,9 +290,9 @@
             })
                 .then(function (resposta) {
                     if (resposta.ok) {
-                        alert("Foto atualizada com sucesso!");
+                        mostrarAviso("Foto atualizada com sucesso!");
                     } else {
-                        alert("Erro ao atualizar foto.");
+                        mostrarAviso("Erro ao atualizar foto.");
                     }
                 })
                 .catch(function (erro) {

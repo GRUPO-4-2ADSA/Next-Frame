@@ -11,12 +11,13 @@ var FILTRO_GENERO = `
     ) > 0
 `;
 
-function buscarReceitasDoRecorte(genero, orcamento) {
+function buscarReceitasDoRecorte(genero, orcamento, orcamentoMinimo = 1) {
     var instrucaoSql = `
         SELECT receita
         FROM filme
         WHERE ${FILTRO_GENERO}
           AND orcamento > 0
+          AND orcamento >= ?
           AND orcamento <= ?
           AND receita > 0
         ORDER BY receita ASC;
@@ -24,6 +25,7 @@ function buscarReceitasDoRecorte(genero, orcamento) {
 
     return database.executar(instrucaoSql, [
         genero,
+        orcamentoMinimo,
         orcamento
     ]);
 }

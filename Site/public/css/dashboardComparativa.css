@@ -269,8 +269,8 @@ body {
 .box-roi {
     display: flex;
     flex-direction: column;
-    background-color: #232222;
-    border: 1px solid #2a2624;
+    background-color: #191716;
+    border: 1px solid #504638;
     border-radius: 10px;
     padding: 20px;
     min-width: 0;
@@ -286,10 +286,19 @@ body {
     grid-column: span 2;
 }
 
+.nota-grafico {
+    margin: 0 0 12px;
+    color: #fff0cd;
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.4;
+    text-align: center;
+}
+
 .area-linha {
     position: relative;
     width: 100%;
-    height: 260px;
+    height: 300px;
     min-width: 0;
 }
 
@@ -297,7 +306,7 @@ body {
     position: relative;
     width: 100%;
     flex: 1;
-    min-height: 420px;
+    min-height: 480px;
 }
 
 /* ---------- RODAPÉ ---------- */
