@@ -25,8 +25,12 @@ window.plotarInfoUsuario = function () {
                 console.log("Erro ao buscar foto:", erro);
             });
 
-        let nomeDividido = nome.split(` `);
-        divNomeUsuario.innerHTML = nomeDividido[0];
+        const primeiroNome = nome.trim().split(/\s+/)[0];
+        const saudacaoNome = document.getElementById("saudacaoNome");
+        if (primeiroNome) {
+            if (divNomeUsuario) divNomeUsuario.textContent = primeiroNome;
+            if (saudacaoNome) saudacaoNome.textContent = primeiroNome.toLocaleUpperCase("pt-BR");
+        }
     } 
 }
 
