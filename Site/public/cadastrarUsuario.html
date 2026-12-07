@@ -9,6 +9,8 @@
     <link rel="stylesheet" href=" css/header.css">
     <link rel="stylesheet" href="css/footer.css">
     <title>Next Frame | Cadastro de Usuário</title>
+    <link rel="stylesheet" href="css/aviso.css">
+    <script src="js/aviso.js"></script>
 </head>
 <script src="js/perfilRiscoHeader.js"></script>
 
@@ -210,12 +212,12 @@
                 var cargo = document.getElementById("cargo").value;
 
                 if (senha !== confirmarSenha) {
-                    alert("As senhas não coincidem.");
+                    mostrarAviso("As senhas não coincidem.");
                     return;
                 }
 
                 if (cpf.length !== 11) {
-                    alert("Digite um CPF com 11 números.");
+                    mostrarAviso("Digite um CPF com 11 números.");
                     return;
                 }
 
@@ -247,13 +249,13 @@
                             return resultado;
                         });
                     })
-                    .then(function () {
-                        alert("Usuário cadastrado com sucesso!");
+                    .then(async function () {
+                        await mostrarAviso("Usuário cadastrado com sucesso!");
                         window.location.href = "usuarios.html";
                     })
                     .catch(function (erro) {
                         console.error("Erro ao cadastrar usuário:", erro);
-                        alert(erro.message || "Não foi possível cadastrar o usuário.");
+                        mostrarAviso(erro.message || "Não foi possível cadastrar o usuário.");
                     });
             });
     </script>

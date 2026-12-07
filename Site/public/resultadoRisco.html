@@ -12,6 +12,8 @@
     <link rel="stylesheet" href="css/footer.css">
     <link rel="stylesheet" href="css/resultado-produtora.css">
     <link rel="stylesheet" href="css/confirmacao-risco.css">
+    <link rel="stylesheet" href="css/aviso.css">
+    <script src="js/aviso.js"></script>
 </head>
 <script src="js/perfilRiscoHeader.js"></script>
 
@@ -261,7 +263,7 @@
                 })
                 .catch(function (erro) {
                     console.log(erro);
-                    alert("Não foi possível carregar o perfil de risco.");
+                    mostrarAviso("Não foi possível carregar o perfil de risco.");
                 });
         }
 
@@ -363,7 +365,7 @@
             var idEmpresa = sessionStorage.getItem("ID_EMPRESA");
 
             if (idEmpresa == null || idEmpresa == "") {
-                alert("Não foi possível identificar sua empresa.");
+                mostrarAviso("Não foi possível identificar sua empresa.");
                 return;
             }
 
@@ -400,7 +402,7 @@
             } catch (erro) {
 
                 console.log(erro);
-                alert("Não foi possível salvar seu perfil de risco. Tente novamente.");
+                mostrarAviso("Não foi possível salvar seu perfil de risco. Tente novamente.");
 
             }
         }

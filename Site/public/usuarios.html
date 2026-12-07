@@ -9,6 +9,8 @@
     <link rel="stylesheet" href=" css/header.css">
     <link rel="stylesheet" href="css/footer.css">
     <title>Next Frame | Usuários</title>
+    <link rel="stylesheet" href="css/aviso.css">
+    <script src="js/aviso.js"></script>
 </head>
 <script src="js/perfilRiscoHeader.js"></script>
 
@@ -293,13 +295,13 @@
                         return dados;
                     });
                 })
-                .then(function () {
-                    alert("Usuário excluído com sucesso!");
+                .then(async function () {
+                    await mostrarAviso("Usuário excluído com sucesso!");
                     listarUsuarios();
                 })
                 .catch(function (erro) {
                     console.error("Erro ao excluir usuário:", erro);
-                    alert(erro.message || "Não foi possível excluir o usuário.");
+                    mostrarAviso(erro.message || "Não foi possível excluir o usuário.");
                 });
         }
 

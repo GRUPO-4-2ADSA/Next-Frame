@@ -12,6 +12,8 @@
     <link rel="stylesheet" href="css/footer.css">
     <link rel="stylesheet" href="css/questionario-risco.css">
 
+    <link rel="stylesheet" href="css/aviso.css">
+    <script src="js/aviso.js"></script>
 </head>
 <script src="js/perfilRiscoHeader.js"></script>
 
@@ -556,7 +558,7 @@
             }
 
             if (respondeu == false) {
-                alert("Selecione uma alternativa para continuar.");
+                mostrarAviso("Selecione uma alternativa para continuar.");
             } else {
 
                 if (perguntaAtual < 6) {

@@ -8,6 +8,8 @@
     <link rel="stylesheet" href="css/header.css">
     <link rel="stylesheet" href="css/footer.css">
     <title>Next Frame</title>
+    <link rel="stylesheet" href="css/aviso.css">
+    <script src="js/aviso.js"></script>
 </head>
 
 <body>
@@ -94,7 +96,7 @@
         let senha = iptSenha.value;
 
         if (email == "" || senha == "") {
-            alert("Os campos de email e/ou senha não foram preenchidos.")
+            mostrarAviso("Os campos de email e/ou senha não foram preenchidos.")
             return
         }
 
@@ -113,7 +115,7 @@
             if (resposta.ok) {
                 console.log(resposta);
 
-                resposta.json().then(json => {
+                resposta.json().then(async json => {
                     console.log(json);
                     console.log(JSON.stringify(json));
                     sessionStorage.setItem("ID_USUARIO", json.id);
@@ -124,7 +126,7 @@
 
                     registrarLog(json.id, "LOGIN", "Usuário entrou no sistema");
 
-                    alert("Login realizado com sucesso. Redirecionando para landpage")
+                    await mostrarAviso("Login realizado com sucesso. Redirecionando para landpage")
                     setTimeout(function () {
                         window.location.href = "lobby.html";
                     }, 1000); // apenas para exibir o loading
@@ -132,7 +134,7 @@
                 });
 
             } else {
-                alert("Houve um erro ao tentar realizar o login! \nVerifique login e/ou senha e tente novamente")
+                mostrarAviso("Houve um erro ao tentar realizar o login! \nVerifique login e/ou senha e tente novamente")
                 console.log("Houve um erro ao tentar realizar o login!");
 
                 resposta.text().then(texto => {
@@ -142,7 +144,7 @@
 
         }).catch(function (erro) {
             console.log(erro);
-            alert("Erro ao tentar conectar. Login e/ou senha inválidos!")
+            mostrarAviso("Erro ao tentar conectar. Login e/ou senha inválidos!")
         })
     }
 

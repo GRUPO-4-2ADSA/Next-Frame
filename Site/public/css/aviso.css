@@ -1,0 +1,58 @@
+.aviso-nextframe {
+    box-sizing: border-box;
+    width: min(420px, calc(100% - 32px));
+    position: fixed;
+    inset: clamp(16px, 5vh, 48px) 0 auto;
+    max-height: calc(100% - clamp(16px, 5vh, 48px) - 16px);
+    margin: 0 auto;
+    padding: 24px;
+    border: 1px solid #544128;
+    border-top: 4px solid #ffc400;
+    border-radius: 10px;
+    background: #232222;
+    color: #fff;
+    font: 16px/1.5 Arial, sans-serif;
+}
+
+.aviso-nextframe::backdrop {
+    background: rgb(0 0 0 / 72%);
+}
+
+.aviso-nextframe h2 {
+    margin: 0 0 12px;
+    color: #ffc400;
+    font-size: 22px;
+}
+
+.aviso-nextframe p {
+    margin: 0 0 22px;
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+}
+
+.aviso-nextframe form {
+    display: flex;
+    justify-content: flex-end;
+    margin: 0;
+}
+
+.aviso-nextframe button {
+    min-width: 80px;
+    padding: 9px 18px;
+    border: 0;
+    border-radius: 5px;
+    background: #d91f20;
+    color: #fff;
+    font: inherit;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.aviso-nextframe button:hover {
+    background: #b71418;
+}
+
+.aviso-nextframe button:focus-visible {
+    outline: 2px solid #ffc400;
+    outline-offset: 3px;
+}

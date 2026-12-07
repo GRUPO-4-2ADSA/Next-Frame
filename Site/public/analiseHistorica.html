@@ -9,6 +9,8 @@
     <link rel="stylesheet" href="css/header.css">
     <link rel="stylesheet" href="css/footer.css">
     <title>Next Frame | Análise Histórica</title>
+    <link rel="stylesheet" href="css/aviso.css">
+    <script src="js/aviso.js"></script>
 </head>
 <script src="js/perfilRiscoHeader.js"></script>
 
@@ -301,18 +303,28 @@
                 }
             }
 
-            formulario.addEventListener("submit", function (evento) {
+            formulario.addEventListener("submit", async function (evento) {
                 evento.preventDefault();
                 var filtros = {};
+                var camposVazios = [];
 
                 formulario.querySelectorAll(".linha-filtro").forEach(function (linha) {
                     var checkbox = linha.querySelector('input[type="checkbox"]');
+                    if (!checkbox.checked) return;
+
                     var campo = linha.querySelector("input[name], select[name]");
                     var valor = campo.value.trim();
-                    if (!checkbox.checked || !valor) return;
 
                     if (campo.matches(seletorNumerico)) {
                         valor = removerPontos(valor);
+                    }
+
+                    if (!valor) {
+                        camposVazios.push({
+                            campo: campo,
+                            nome: linha.querySelector(".checkbox-filtro").textContent.trim()
+                        });
+                        return;
                     }
 
                     var botaoAtivo = linha.querySelector(".btn-operador.ativo");
@@ -321,6 +333,13 @@
                         operador: botaoAtivo ? botaoAtivo.dataset.operador : "igual"
                     };
                 });
+
+                if (camposVazios.length) {
+                    var nomes = camposVazios.map(function (item) { return item.nome; });
+                    await mostrarAviso("Preencha os filtros selecionados: " + nomes.join(", ") + ".");
+                    camposVazios[0].campo.focus();
+                    return;
+                }
 
                 sessionStorage.setItem(chaveFiltros, JSON.stringify(filtros));
                 window.location.href = "analiseHistoricaResultado.html";
