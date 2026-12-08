@@ -148,6 +148,7 @@ function buscarDadosComparativa(req, res) {
                         anoFim: anoFim
                     },
                     totalFilmes: totalFilmes,
+                    faixaOrcamento: { minimo: orcamentoMinimo, maximo: orcamentoMaximo },
                     top10: ranking.slice(0, 10),
                     kpi: {
                         genero: generoSelecionado,

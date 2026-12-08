@@ -16,10 +16,11 @@
     <link rel="stylesheet" href="css/menuTopo.css">
     <link rel="stylesheet" href="css/tooltip.css">
     <link rel="stylesheet" href="css/ImprimirPdf.css">
-    <link rel="icon" type="image/x-icon" href="assets/img/fav.png">
+    <link rel="icon" type="image/png" href="assets/img/fav.png">
 
     <script src="js/perfilRiscoHeader.js"></script>
     <script src="js/infoSessao.js" defer></script>
+    <link rel="stylesheet" href="css/estadoKpi.css">
     <script src="js/formatacaoDashboard.js"></script>
     <link rel="stylesheet" href="css/aviso.css">
     <script src="js/aviso.js"></script>
@@ -108,7 +109,7 @@
 
             <div class="container-kpi">
                 <div class="box-kpi1">
-                    <span class="info-dica" tabindex="0"
+                    <span class="info-dica" id="kpiRiscoDica" tabindex="0"
                         data-dica="Indicador calculado com os dados do recorte exibido.">i</span>
                     <h6 class="titulo-kpi">RISCO HISTÓRICO ESTIMADO PARA O PERFIL DA EMPRESA</h6>
                     <h5 class="informacao-kpi" id="kpiRiscoNivel">--</h5>
@@ -132,9 +133,8 @@
                 <div class="box-kpi2">
                     <span class="info-dica" tabindex="0"
                         data-dica="Indicador calculado com os dados do recorte exibido.">i</span>
-                    <h6 class="titulo-kpi">ROI MEDIANO POR US$ INVESTIDO</h6>
-                    <h5 class="informacao-kpi"><img src="assets/img/seta_cima.svg" alt="" class="seta-icon"><span
-                            id="kpiRoiDolarValor">--</span></h5>
+                    <h6 class="titulo-kpi">ROI MEDIANO POR US$ INVESTIDO NO RECORTE ANALISADO</h6>
+                    <h5 class="informacao-kpi" id="kpiRoiDolarValor">--</h5>
                     <h6 class="descricao-kpi" id="kpiRoiDolarDescricao">Carregando...</h6>
                 </div>
                 <div class="box-kpi5 kpi-cenario melhor" id="kpiCenario">
@@ -162,13 +162,13 @@
                 <!-- % de sucesso por faixa de orçamento -->
                 <div class="box-linha">
                     <span class="info-dica" tabindex="0"
-                        data-dica="O QUE É: distribuição dos filmes por resultado financeiro em diferentes faixas de orçamento.&#10;COMO CALCULA: compara cinco cenários, de -40% a +40% do orçamento informado. Superávit representa receita maior que orçamento, déficit representa receita menor que orçamento e neutro representa valores iguais. Cada barra soma 100%.&#10;COMO LER: compare a porcentagem de superávit com a linha tracejada, que representa o limite mínimo de risco médio definido pelo perfil da empresa.">i</span>
+                        data-dica="Cada barra classifica os filmes da sua faixa de orçamento. Déficit: ROI abaixo de 0%. Neutro: ROI de 0% a 20%, inclusive. Superávit: ROI acima de 20%. A linha tracejada indica o limite mínimo de risco médio do perfil da empresa.">i</span>
                     <h3 class="titulo-grafico">% DE SUCESSO POR FAIXA DE ORÇAMENTO</h3>
 
                     <div class="legenda">
-                        <span class="legenda-item"><span class="legenda-cor cor-deficit"></span>Déficit</span>
-                        <span class="legenda-item"><span class="legenda-cor cor-neutro"></span>Neutro</span>
-                        <span class="legenda-item"><span class="legenda-cor cor-superavit"></span>Superávit</span>
+                        <span class="legenda-item"><span class="legenda-cor cor-deficit"></span>Déficit (ROI &lt; 0%)</span>
+                        <span class="legenda-item"><span class="legenda-cor cor-neutro"></span>Neutro (0% a 20%)</span>
+                        <span class="legenda-item"><span class="legenda-cor cor-superavit"></span>Superávit (ROI &gt; 20%)</span>
                         <span class="legenda-item"><span class="legenda-linha"></span>Taxa segura para o perfil da
                             empresa</span>
                     </div>
@@ -181,7 +181,7 @@
                 <!-- Retorno financeiro por faixa de ROI -->
                 <div class="box-grafico2">
                     <span class="info-dica" id="dicaRoi" tabindex="0"
-                        data-dica="Distribuição do retorno dos filmes do mesmo gênero com orçamento dentro da margem de ±20% do valor avaliado. O centro mostra a parcela que recuperou o orçamento.">i</span>
+                        data-dica="Distribuição do retorno dos filmes usados no KPI de ROI mediano, com orçamento até o valor avaliado. O centro mostra a parcela que recuperou o orçamento.">i</span>
                     <h3 class="titulo-grafico">RETORNO FINANCEIRO POR FAIXA DE ROI</h3>
 
                     <div class="area-grafico-pizza">
@@ -350,7 +350,12 @@
                 .then(function (dados) {
                     if (dados.erro) throw new Error(dados.erro);
 
-                    document.getElementById("kpiRiscoNivel").innerText = dados.nivel;
+                    const risco = document.getElementById("kpiRiscoNivel");
+                    risco.innerText = dados.nivel;
+                    const faixaOrcamento = formatarValorDashboard(Number(orcamento) * 0.6) +
+                        " a " + formatarValorDashboard(orcamento);
+                    atualizarDicaRisco(dados, faixaOrcamento);
+                    sinalizarKpi(risco, dados.nivel === "BAIXO" ? 1 : dados.nivel === "ALTO" ? -1 : 0);
                     document.querySelector(".subtitulo-kpi").textContent =
                         dados.total.toLocaleString("pt-BR") + " FILMES NO RECORTE DO KPI DE RISCO";
 
@@ -361,7 +366,7 @@
                     }
 
                     document.getElementById("kpiRiscoDescricao").innerText =
-                        `${dados.percentual}% DOS FILMES SIMILARES TIVERAM RETORNO POSITIVO (${dados.positivos} DE ${dados.total})`;
+                        `${dados.percentual}% TIVERAM ROI POSITIVO (${dados.positivos} DE ${dados.total}) · ORÇAMENTO DE ${faixaOrcamento.toUpperCase()}`;
                 })
                 .catch(function (erro) {
                     document.getElementById("kpiRiscoDescricao").textContent = "Não foi possível carregar o risco.";
@@ -386,13 +391,15 @@
                         return;
                     }
 
-                    let sinal = dados.diferencaRetorno >= 0 ? "+" : "-";
+                    const posicao = dados.diferencaRetorno > 0 ? "ACIMA" : "ABAIXO";
 
-                    document.getElementById("kpiRoiDolarValor").innerText = `${formatarX(dados.retornoMediano)}X`;
+                    const roi = document.getElementById("kpiRoiDolarValor");
+                    roi.innerText = `${formatarX(dados.retornoMediano)}X`;
+                    sinalizarKpi(roi, dados.diferencaRetorno);
                     document.getElementById("kpiRoiDolarDescricao").innerText =
                         dados.diferencaRetorno === 0
-                            ? `SEM MUDANÇAS SIGNIFICATIVAS COMPARADO A MEDIANA GERAL DO GÊNERO (${formatarX(dados.retornoMedianoGenero)}X)`
-                            : `${sinal}${formatarX(Math.abs(dados.diferencaRetorno))}X COMPARADO COM A MEDIANA GERAL DO GÊNERO (${formatarX(dados.retornoMedianoGenero)}X)`;
+                            ? `PRATICAMENTE IGUAL À MEDIANA GERAL DO GÊNERO (${formatarX(dados.retornoMedianoGenero)}X)`
+                            : `${formatarX(Math.abs(dados.diferencaRetorno))}X ${posicao} DA MEDIANA GERAL DO GÊNERO (${formatarX(dados.retornoMedianoGenero)}X)`;
                 })
                 .catch(function (erro) {
                     document.getElementById("kpiRoiDolarDescricao").textContent = "Não foi possível carregar o ROI.";
@@ -763,7 +770,11 @@
             let dados = cenarios[chave];
 
             document.getElementById('kpiCenarioTitulo').textContent = dados.titulo;
-            document.getElementById('kpiCenarioValor').textContent = dados.valor;
+            const valor = document.getElementById('kpiCenarioValor');
+            valor.textContent = dados.valor;
+            sinalizarKpi(valor, Number.isFinite(dados.medianaGeral)
+                ? (dados.retornoMediano ?? dados.retornoMedio) - dados.medianaGeral
+                : 0);
             document.getElementById('kpiCenarioTexto').textContent = dados.detalhe;
             document.getElementById('kpiCenarioInfo').setAttribute('data-dica', dados.dica);
 
@@ -782,10 +793,10 @@
         // ---------- KPI de cenário: alternar pior / melhor ----------
         let cenarios = {
             pior: {
-                titulo: 'ROI no pior cenário (10% piores)',
+                titulo: 'ROI mediano no pior cenário (10% piores)',
                 valor: '—',
                 detalhe: 'AGUARDANDO ANÁLISE...',
-                dica: 'O QUE É: a média do retorno por dólar dos 10% piores filmes semelhantes.\nCOMO CALCULA: seleciona os 10% menores retornos por dólar entre os filmes do mesmo gênero e com orçamento dentro da margem de ±20%. Retorno por dólar = receita ÷ orçamento.\nCOMO LER: o valor representa quanto cada US$ 1 investido gerou em receita. Valores abaixo de 1x indicam que a receita foi inferior ao orçamento investido.'
+                dica: 'O QUE É: a mediana do retorno por dólar dos 10% piores filmes semelhantes.\nCOMO CALCULA: seleciona os 10% menores retornos por dólar entre os filmes do mesmo gênero e com orçamento dentro da margem de ±20%. Retorno por dólar = receita ÷ orçamento.\nCOMO LER: valores abaixo de 1x indicam que a receita foi inferior ao orçamento.'
             },
             melhor: {
                 titulo: 'ROI no melhor cenário (10% melhores)',
@@ -847,6 +858,8 @@
             buscarAnaliseOrcamento(idUsuario, genero, orcamento);
         });
         function plotarKpiMelhorCenario(dados) {
+            cenarios.melhor.retornoMedio = dados?.retornoMedio;
+            cenarios.melhor.medianaGeral = dados?.medianaGeral;
 
             if (!dados) {
 
@@ -887,6 +900,8 @@
         }
 
         function plotarKpiPiorCenario(dados) {
+            cenarios.pior.retornoMediano = dados?.retornoMediano;
+            cenarios.pior.medianaGeral = dados?.medianaGeral;
 
             if (!dados) {
 
@@ -896,7 +911,7 @@
                     "DADOS INSUFICIENTES PARA CÁLCULO";
 
                 cenarios.pior.dica =
-                    "O QUE É: a média do retorno por dólar dos 10% piores filmes semelhantes.\n" +
+                    "O QUE É: a mediana do retorno por dólar dos 10% piores filmes semelhantes.\n" +
                     "COMO CALCULA: utiliza filmes do mesmo gênero e com orçamento dentro da margem de ±20%.\n" +
                     "COMO LER: não existem filmes válidos suficientes para realizar o cálculo.";
 
@@ -907,12 +922,12 @@
                 cenarios.pior.detalhe = dados.detalhe;
 
                 cenarios.pior.dica =
-                    "O QUE É: a média do retorno por dólar dos 10% piores filmes semelhantes (cerca de " +
+                    "O QUE É: a mediana do retorno por dólar dos 10% piores filmes semelhantes (cerca de " +
                     dados.quantidadeSelecionada + " de " +
                     dados.quantidadeFilmesValidos + ").\n" +
 
                     "COMO CALCULA: seleciona os 10% menores retornos por dólar dos filmes do mesmo gênero e com orçamento dentro da margem de ±20%. " +
-                    "Retorno por dólar = receita ÷ orçamento. A média é calculada somente sobre os filmes selecionados.\n" +
+                    "Retorno por dólar = receita ÷ orçamento. A mediana é calculada somente sobre os filmes selecionados.\n" +
 
                     "COMO LER: " + dados.valor +
                     " significa que cada US$ 1 investido gerou US$ " +
@@ -1010,6 +1025,7 @@
         function plotarKpiMeuOrcamento(orcamento) {
             document.getElementById("infoKpiMeuOrcamento").textContent = formatarValorDashboard(orcamento);
             const texto = document.getElementById("textoIndicativoOrcamento");
+            sinalizarKpi(texto, 0);
             const dica = document.getElementById("dicaOrcamento");
             const atual = analiseOrcamento.padrao;
 
@@ -1029,11 +1045,11 @@
             )[0];
             const formatarTaxa = valor => valor.toLocaleString("pt-BR", { maximumFractionDigits: 2 }) + "%";
             const taxaAtual = formatarTaxa(atual.porcentagemSuperavit);
-            const ganho = melhor.dados.porcentagemSuperavit - atual.porcentagemSuperavit;
+            const ganho = Number((melhor.dados.porcentagemSuperavit - atual.porcentagemSuperavit).toFixed(2));
 
-            if (ganho <= 0) {
-                texto.textContent = "CONSIDERE MANTER O ORÇAMENTO · " + taxaAtual + " DE SUPERÁVIT";
-                dica.setAttribute("data-dica", "Nenhuma das outras faixas com dados teve uma taxa histórica de superávit superior à da sua faixa.");
+            if (ganho < 5) {
+                texto.textContent = "NÃO HÁ GANHOS EXPRESSIVOS EM RELAÇÃO AO AUMENTO/REDUÇÃO NO ORÇAMENTO";
+                dica.setAttribute("data-dica", "A melhor alternativa não oferece ganho de pelo menos 5 pontos percentuais na taxa histórica de superávit.");
                 return;
             }
 
@@ -1041,6 +1057,7 @@
             const taxaMelhor = formatarTaxa(melhor.dados.porcentagemSuperavit);
             texto.textContent = "CONSIDERE " + acao + " EM " + Math.abs(melhor.ajuste) +
                 "% · " + taxaMelhor + " VS. " + taxaAtual + " DE SUPERÁVIT";
+            sinalizarKpi(texto, ganho);
             dica.setAttribute("data-dica", [
                 "Faixa sugerida: " + formatarValorDashboard(melhor.dados.orcamento) + ".",
                 "Superávit: " + taxaMelhor + " em " + melhor.dados.quantidadeFilmes + " filmes nessa faixa, contra " +
@@ -1092,6 +1109,7 @@
 
             data: {
                 labels: [],
+                contagensPorBarra: [],
 
                 datasets: [
                     {
@@ -1160,6 +1178,20 @@
                         display: false
                     },
 
+                    tooltip: {
+                        callbacks: {
+                            label: function (contexto) {
+                                const faixa = contexto.chart.data.contagensPorBarra[contexto.dataIndex];
+                                const chave = ["quantidadeSuperavit", "quantidadeNeutro", "quantidadeDeficit"][contexto.datasetIndex];
+                                const percentual = contexto.parsed.y.toLocaleString("pt-BR", { maximumFractionDigits: 2 });
+                                const rotulo = contexto.dataset.label + ": " + percentual + "%";
+                                return Number.isFinite(faixa?.[chave])
+                                    ? rotulo + " (" + faixa[chave] + " de " + faixa.quantidadeFilmes + " filmes)"
+                                    : rotulo;
+                            }
+                        }
+                    },
+
                     datalabels: {
                         color: '#232222',
 
@@ -1186,6 +1218,7 @@
         function plotarGraficoOrcamento() {
 
             let faixasOrcamento = [];
+            let contagensPorBarra = [];
             let deficit = [];
             let neutro = [];
             let superavit = [];
@@ -1196,6 +1229,7 @@
 
                 if (!cenario) continue;
 
+                contagensPorBarra.push(cenario);
                 let orcamentoMilhoes = (cenario.orcamento / 1000000)
                     .toLocaleString('pt-BR', {
                         maximumFractionDigits: 2
@@ -1212,6 +1246,7 @@
             }
 
             graficoEmpilhado.data.labels = faixasOrcamento;
+            graficoEmpilhado.data.contagensPorBarra = contagensPorBarra;
 
             graficoEmpilhado.data.datasets[0].data = superavit;
             graficoEmpilhado.data.datasets[1].data = neutro;
@@ -1262,7 +1297,7 @@
             document.getElementById("dicaRoi").setAttribute(
                 "data-dica",
                 "O QUE É: como os " + quantidadeTotal +
-                " filmes do mesmo gênero e com orçamento dentro da margem de ±20% se dividem por faixa de retorno.\n" +
+                " filmes do recorte do ROI mediano, com orçamento até o valor avaliado, se dividem por faixa de retorno.\n" +
                 "COMO CALCULA: divide a receita pelo orçamento. O número central conta filmes com receita igual ou superior ao orçamento.\n" +
                 "COMO LER: quanto menor a parte vermelha, melhor. Clique na legenda para ocultar uma faixa."
             );
@@ -1297,6 +1332,8 @@
 
                     let dados = retorno.dados;
                     infoKpiReceitaMediana.textContent = formatarValorDashboard(dados.receitaMediana);
+                    sinalizarKpi(infoKpiReceitaMediana,
+                        dados.situacao === "abaixo" ? -1 : dados.situacao === "acima" ? 1 : 0);
                     infoKpiReceitaMediana.closest(".box-kpi3").querySelector(".info-dica").dataset.dica =
                         "Mediana da receita de " + dados.quantidadeFilmes.toLocaleString("pt-BR") +
                         " filmes com orçamento de 60% a 100% do valor avaliado. A meta serve de referência para a diferença exibida.";

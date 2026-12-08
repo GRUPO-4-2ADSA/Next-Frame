@@ -24,17 +24,17 @@ function buscarFilmesPorOrcamento(orcamento, genero) {
             COUNT(f.id_filme) AS quantidadeFilmes,
 
             SUM(CASE
-                WHEN f.receita > f.orcamento * 1.10 THEN 1
+                WHEN f.receita > f.orcamento * 1.20 THEN 1
                 ELSE 0
             END) AS quantidadeSuperavit,
 
             SUM(CASE
-                WHEN f.receita < f.orcamento * 0.90 THEN 1
+                WHEN f.receita < f.orcamento THEN 1
                 ELSE 0
             END) AS quantidadeDeficit,
 
             SUM(CASE
-                WHEN f.receita BETWEEN f.orcamento AND f.orcamento * 1.10 THEN 1
+                WHEN f.receita BETWEEN f.orcamento AND f.orcamento * 1.20 THEN 1
                 ELSE 0
             END) AS quantidadeNeutro
 
@@ -52,8 +52,10 @@ function buscarFilmesPorOrcamento(orcamento, genero) {
 
         LEFT JOIN filme f
             ON f.orcamento BETWEEN
-                cenarios.orcamento * 0.9
-                AND cenarios.orcamento * 1.1
+                CASE WHEN cenarios.nome = 'menos40' THEN cenarios.orcamento
+                     ELSE cenarios.orcamento * 0.9 END
+                AND CASE WHEN cenarios.nome = 'menos40' THEN ?
+                         ELSE cenarios.orcamento END
             AND LOWER(f.genero) LIKE '%${genero}%'
             AND f.orcamento IS NOT NULL
             AND f.receita IS NOT NULL
@@ -70,7 +72,7 @@ function buscarFilmesPorOrcamento(orcamento, genero) {
         );
     `;
 
-    return database.executar(instrucaoSql);
+    return database.executar(instrucaoSql, [orcamento * 0.7]);
 }
 
 function buscarFilmesSemelhantesMelhorCenario(orcamento, genero) {
@@ -145,16 +147,17 @@ function buscarDistribuicaoRoi(orcamento, genero) {
 
         FROM filme f
 
-        WHERE LOWER(f.genero) LIKE '%${genero}%'
-            AND f.orcamento BETWEEN
-                ${orcamento * 0.8}
-                AND ${orcamento * 1.2}
+        WHERE FIND_IN_SET(
+                LOWER(TRIM(?)),
+                REGEXP_REPLACE(TRIM(LOWER(f.genero)), '[[:space:]]*,[[:space:]]*', ',')
+            ) > 0
             AND f.orcamento > 0
-            AND f.receita IS NOT NULL
-            AND f.receita >= 0;
+            AND f.orcamento <= ?
+            AND f.receita > 0
+            AND (f.data_lanc IS NULL OR f.data_lanc <= CURRENT_DATE());
     `;
 
-    return database.executar(instrucaoSql);
+    return database.executar(instrucaoSql, [genero, orcamento]);
 }
 
 module.exports = {

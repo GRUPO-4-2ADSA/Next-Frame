@@ -1,4 +1,5 @@
 var analiseOrcamentoModel = require("../models/analiseOrcamentoModel");
+var estatistica = require("../utils/estatistica");
 
 // Define a taxa mínima de risco médio conforme o perfil
 function buscarTaxaMinima(perfilRisco) {
@@ -74,6 +75,9 @@ function calcularPorcentagens(filme) {
         porcentagemSuperavit: porcentagemSuperavit,
         porcentagemDeficit: porcentagemDeficit,
         porcentagemNeutro: porcentagemNeutro,
+        quantidadeSuperavit: quantidadeSuperavit,
+        quantidadeNeutro: quantidadeNeutro,
+        quantidadeDeficit: quantidadeDeficit,
         quantidadeFilmes: quantidadeFilmes
     };
 }
@@ -209,7 +213,7 @@ function calcularMediaMelhoresSemelhantes(filmesSemelhantes) {
     };
 }
 
-function calcularMediaPioresSemelhantes(filmesSemelhantes) {
+function calcularRetornosPioresSemelhantes(filmesSemelhantes) {
 
     var retornos = obterRetornosValidos(filmesSemelhantes);
 
@@ -242,6 +246,7 @@ function calcularMediaPioresSemelhantes(filmesSemelhantes) {
 
     return {
         retornoMedio: retornoMedio,
+        retornoMediano: estatistica.mediana(retornos.slice(0, quantidadeSelecionada)),
         quantidadeFilmesValidos: retornos.length,
         quantidadeSelecionada: quantidadeSelecionada
     };
@@ -332,7 +337,7 @@ function calcularRoiMelhorCenario(filmesSemelhantes, filmesGenero) {
 // Calcula os indicadores e a comparação do pior cenário
 function calcularRoiPiorCenario(filmesSemelhantes, filmesGenero) {
 
-    var resultadoPiores = calcularMediaPioresSemelhantes(
+    var resultadoPiores = calcularRetornosPioresSemelhantes(
         filmesSemelhantes
     );
 
@@ -342,31 +347,31 @@ function calcularRoiPiorCenario(filmesSemelhantes, filmesGenero) {
         return null;
     }
 
-    var retornoMedio = resultadoPiores.retornoMedio;
+    var retornoMediano = resultadoPiores.retornoMediano;
 
-    var detalhe = "MEDIANA GERAL INDISPONÍVEL";
+    var detalhe = "MEDIANA GERAL DO GÊNERO INDISPONÍVEL";
     var diferenca = null;
     var medianaFormatada = null;
     var medianaArredondada = null;
 
     if (medianaGeral !== null) {
 
-        if (retornoMedio < medianaGeral) {
+        if (retornoMediano < medianaGeral) {
 
-            diferenca = medianaGeral - retornoMedio;
+            diferenca = medianaGeral - retornoMediano;
 
             detalhe =
                 formatarRetorno(diferenca) +
-                " abaixo da mediana geral (" +
+                " abaixo da mediana geral do gênero (" +
                 formatarRetorno(medianaGeral) + ")";
 
-        } else if (retornoMedio > medianaGeral) {
+        } else if (retornoMediano > medianaGeral) {
 
-            diferenca = retornoMedio - medianaGeral;
+            diferenca = retornoMediano - medianaGeral;
 
             detalhe =
                 formatarRetorno(diferenca) +
-                " acima da mediana geral (" +
+                " acima da mediana geral do gênero (" +
                 formatarRetorno(medianaGeral) + ")";
 
         } else {
@@ -374,7 +379,7 @@ function calcularRoiPiorCenario(filmesSemelhantes, filmesGenero) {
             diferenca = 0;
 
             detalhe =
-                "IGUAL À MEDIANA GERAL (" +
+                "IGUAL À MEDIANA GERAL DO GÊNERO (" +
                 formatarRetorno(medianaGeral) + ")";
         }
 
@@ -389,9 +394,10 @@ function calcularRoiPiorCenario(filmesSemelhantes, filmesGenero) {
     }
 
     return {
-        valor: formatarRetorno(retornoMedio),
+        valor: formatarRetorno(retornoMediano),
 
-        retornoMedio: Number(retornoMedio.toFixed(4)),
+        retornoMediano: Number(retornoMediano.toFixed(4)),
+        retornoMedio: Number(resultadoPiores.retornoMedio.toFixed(4)),
 
         medianaGeral: medianaArredondada,
 

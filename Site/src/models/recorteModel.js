@@ -35,22 +35,21 @@ function buscarDesempenhoFinanceiro(genero, orcamento) {
         SELECT
             SUM(
                 CASE
-                    WHEN (receita - orcamento) / orcamento < -0.10
+                    WHEN receita < orcamento
                     THEN 1 ELSE 0
                 END
             ) AS deficit,
 
             SUM(
                 CASE
-                    WHEN (receita - orcamento) / orcamento
-                         BETWEEN -0.10 AND 0.10
+                    WHEN receita BETWEEN orcamento AND orcamento * 1.20
                     THEN 1 ELSE 0
                 END
             ) AS neutro,
 
             SUM(
                 CASE
-                    WHEN (receita - orcamento) / orcamento > 0.10
+                    WHEN receita > orcamento * 1.20
                     THEN 1 ELSE 0
                 END
             ) AS superavit

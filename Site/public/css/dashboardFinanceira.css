@@ -425,15 +425,6 @@ body {
     color: #2ecc71;
 }
 
-/* cor do valor conforme o cenário */
-.kpi-cenario.pior .informacao-kpi {
-    color: #ff3030;
-}
-
-.kpi-cenario.melhor .informacao-kpi {
-    color: #2ecc71;
-}
-
 /* transição suave ao trocar */
 .kpi-cenario .titulo-kpi,
 .kpi-cenario .informacao-kpi,

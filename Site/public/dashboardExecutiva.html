@@ -10,6 +10,8 @@
     <script
         src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.2.0/dist/chartjs-plugin-datalabels.min.js"></script>
     <script src="js/infoSessao.js" defer></script>
+    <script src="js/perfilRiscoHeader.js" defer></script>
+    <script src="js/aviso.js" defer></script>
 
     <link rel="stylesheet" href="css/modal-perfil.css">
     <link rel="stylesheet" href="css/header.css">
@@ -18,7 +20,9 @@
     <link rel="stylesheet" href="css/menuTopo.css">
     <link rel="stylesheet" href="css/tooltip.css">
     <link rel="stylesheet" href="css/ImprimirPdf.css">
-    <link rel="icon" type="image/x-icon" href="assets/img/fav.png">
+    <link rel="icon" type="image/png" href="assets/img/fav.png">
+    <link rel="stylesheet" href="css/estadoKpi.css">
+    <link rel="stylesheet" href="css/aviso.css">
     <script src="js/formatacaoDashboard.js"></script>
 </head>
 
@@ -167,8 +171,8 @@
 
                 <div class="box-grafico2">
                     <span class="info-dica" tabindex="0"
-                        data-dica="A rosca classifica o ROI dos filmes do recorte em déficit (abaixo de −10%), neutro (de −10% a +10%) e superávit (acima de +10%).">i</span>
-                    <h3 class="titulo-grafico">TAXA DE SUCESSO E RETORNO FINANCEIRO</h3>
+                        data-dica="A rosca classifica o ROI dos filmes em déficit (abaixo de 0%), neutro (de 0% a 20%, inclusive) e superávit (acima de 20%).">i</span>
+                    <h3 class="titulo-grafico">FAIXAS DE ROI DOS FILMES</h3>
 
                     <div class="area-grafico-pizza">
                         <canvas id="graficoPizza"></canvas>
@@ -177,7 +181,7 @@
 
                     <div class="faixa-meta">
                         <div class="faixa-meta-topo">
-                            <span id="textoFaixaReceita">Alcançaram a receita desejada</span>
+                            <span id="textoFaixaReceita">Filmes que atingiram a meta de receita</span>
                             <strong id="porcentagemFaixaReceita">--</strong>
                         </div>
                         <div class="faixa-barra">
@@ -269,7 +273,7 @@
                 }
             });
 
-            botaoBaixar.addEventListener('click', baixarPdf);
+            document.getElementById('botaoBaixar').addEventListener('click', baixarPdf);
 
             // ---------- Padrões do Chart.js ----------
             Chart.defaults.color = '#b8c9da'; // cor padrão para os textos dos graficos
@@ -573,7 +577,7 @@
                 type: 'doughnut',
                 plugins: [ChartDataLabels],
                 data: {
-                    labels: ['Déficit', 'Neutro', 'Superávit'],
+                    labels: ['Déficit (ROI < 0%)', 'Neutro (0% a 20%)', 'Superávit (ROI > 20%)'],
                     datasets: [{
                         data: [],
                         backgroundColor: ['#ff3b30', '#d9d0c4', '#ffc400'],
@@ -620,6 +624,23 @@
             });
 
             // ---------- KPIs ----------
+            let perfilMetaReceita;
+            let percentualMetaReceita;
+
+            function atualizarCorMetaReceita() {
+                const faixas = perfilMetaReceita?.faixas;
+                if (!faixas || !Number.isFinite(percentualMetaReceita)) return;
+
+                const valor = document.getElementById("infoKpiReceitaAlvo");
+                sinalizarKpi(valor, percentualMetaReceita >= faixas.baixo ? 1 :
+                    percentualMetaReceita < faixas.medio ? -1 : 0);
+
+                const dica = document.querySelector(".box-kpi8 .info-dica");
+                dica.dataset.dica += "\nReferência do perfil " + perfilMetaReceita.perfil +
+                    ": vermelho abaixo de " + faixas.medio + "%, neutro de " + faixas.medio +
+                    "% até menos de " + faixas.baixo + "%, verde a partir de " + faixas.baixo + "%.";
+            }
+
             function carregarKpiRisco(idUsuario, genero, orcamento) {
 
                 const orcamentoLimpo = String(orcamento).replace(/\D/g, "");
@@ -636,8 +657,15 @@
                     .then(function (resposta) { return resposta.json(); })
                     .then(function (dados) {
                         if (dados.erro) throw new Error(dados.erro);
+                        perfilMetaReceita = dados;
+                        atualizarCorMetaReceita();
 
-                        document.getElementById("kpiRiscoNivel").innerText = dados.nivel;
+                        const risco = document.getElementById("kpiRiscoNivel");
+                        risco.innerText = dados.nivel;
+                        const faixaOrcamento = formatarValorDashboard(Number(orcamentoLimpo) * 0.6) +
+                            " a " + formatarValorDashboard(orcamentoLimpo);
+                        atualizarDicaRisco(dados, faixaOrcamento);
+                        sinalizarKpi(risco, dados.nivel === "BAIXO" ? 1 : dados.nivel === "ALTO" ? -1 : 0);
                         document.querySelector(".subtitulo-kpi").textContent =
                             dados.total.toLocaleString("pt-BR") + " FILMES NO RECORTE DO KPI DE RISCO";
 
@@ -648,7 +676,7 @@
                         }
 
                         document.getElementById("kpiRiscoDescricao").innerText =
-                            `${dados.percentual}% DOS FILMES SIMILARES TIVERAM ROI POSITIVO (${dados.positivos} DE ${dados.total})`;
+                            `${dados.percentual}% TIVERAM ROI POSITIVO (${dados.positivos} DE ${dados.total}) · ORÇAMENTO DE ${faixaOrcamento.toUpperCase()}`;
                     })
                     .catch(function (erro) {
                         document.getElementById("kpiRiscoDescricao").textContent = "Não foi possível carregar o risco histórico.";
@@ -673,12 +701,16 @@
                             return;
                         }
 
-                        let diferenca = Math.abs(dados.roiMedianoGeneroPct - dados.roiMedianoPct);
-                        let posicao = dados.roiMedianoPct >= dados.roiMedianoGeneroPct ? "ACIMA" : "ABAIXO";
+                        const diferenca = Math.abs(dados.roiMedianoGeneroPct - dados.roiMedianoPct);
+                        let posicao = dados.roiMedianoPct > dados.roiMedianoGeneroPct ? "ACIMA" : "ABAIXO";
 
-                        document.getElementById("kpiRoiMedianoValor").innerText = `${dados.roiMedianoPct}%`;
+                        const roi = document.getElementById("kpiRoiMedianoValor");
+                        roi.innerText = `${dados.roiMedianoPct}%`;
+                        sinalizarKpi(roi, dados.roiMedianoPct - dados.roiMedianoGeneroPct);
                         document.getElementById("kpiRoiMedianoDescricao").innerText =
-                            `${diferenca}% ${posicao} DA MEDIANA GERAL DO GÊNERO (ROI ${dados.roiMedianoGeneroPct}%)`;
+                            diferenca === 0
+                                ? `MESMO ROI ARREDONDADO DA MEDIANA GERAL DO GÊNERO (${dados.roiMedianoGeneroPct}%)`
+                                : `${diferenca}% ${posicao} DO ROI DA MEDIANA GERAL DO GÊNERO (ROI ${dados.roiMedianoGeneroPct}%)`;
                     })
                     .catch(function (erro) {
                         atualizarRodapeFilmes(null, genero, null, "no recorte do ROI mediano");
@@ -757,6 +789,8 @@
 
                         let dados = retorno.dados;
                         infoKpiReceitaMediana.textContent = formatarValorDashboard(dados.receitaMediana);
+                        sinalizarKpi(infoKpiReceitaMediana,
+                            dados.situacao === "abaixo" ? -1 : dados.situacao === "acima" ? 1 : 0);
                         infoKpiReceitaMediana.closest(".box-kpi3").querySelector(".info-dica").dataset.dica =
                             "Mediana da receita de " + dados.quantidadeFilmes.toLocaleString("pt-BR") +
                             " filmes com orçamento de 60% a 100% do valor avaliado. A meta serve de referência para a diferença exibida.";
@@ -817,17 +851,21 @@
 
                         let dados = retorno.dados;
                         let textoReceita = formatarValorDashboard(dados.receitaDesejada);
+                        const faixaOrcamento = formatarValorDashboard(dados.orcamentoMinimo) + " a " +
+                            formatarValorDashboard(dados.orcamentoMaximo);
 
                         // KPI
                         infoKpiReceitaAlvo.innerHTML = dados.porcentagem + "%";
                         descricaoKpiReceitaAlvo.innerHTML = dados.quantidadeAtingiram + " DE " + dados.quantidadeFilmes
-                            + " FILMES SEMELHANTES FATURARAM " + textoReceita.toUpperCase() + " OU MAIS";
+                            + " FILMES COM ORÇAMENTO DE " + faixaOrcamento.toUpperCase()
+                            + " FATURARAM " + textoReceita.toUpperCase() + " OU MAIS";
 
                         // faixa embaixo da rosca
-                        textoFaixaReceita.innerHTML = "Alcançaram a receita desejada (" + textoReceita + ")";
+                        textoFaixaReceita.textContent = "Filmes que atingiram a meta de receita (" + textoReceita + ")";
                         porcentagemFaixaReceita.innerHTML = dados.porcentagem + "%";
                         preenchimentoFaixaReceita.style.width = dados.porcentagem + "%";
-                        descricaoFaixaReceita.innerHTML = dados.quantidadeAtingiram + " de " + dados.quantidadeFilmes + " filmes semelhantes";
+                        descricaoFaixaReceita.textContent = dados.quantidadeAtingiram + " de " + dados.quantidadeFilmes +
+                            " filmes com orçamento de " + faixaOrcamento;
 
                         // dica (i) da KPI
                         let dicaKpi = document.querySelector(".box-kpi8 .info-dica");
@@ -836,12 +874,14 @@
                             + "COMO CALCULA: filmes com " + textoReceita + " ou mais ÷ total de filmes semelhantes ("
                             + dados.quantidadeAtingiram + " ÷ " + dados.quantidadeFilmes + " = " + dados.porcentagem + "%).\n"
                             + "COMO LER: quanto menor, mais difícil é a meta para esse recorte. É retrato do passado, não previsão.");
+                        percentualMetaReceita = dados.porcentagem;
+                        atualizarCorMetaReceita();
 
                         // dica (i) da rosca
                         let dicaRosca = document.querySelector(".box-grafico2 .info-dica");
                         dicaRosca.setAttribute("data-dica",
-                            "O QUE É: como os " + dados.quantidadeFilmes + " filmes semelhantes se dividem entre superávit, neutro e déficit.\n"
-                            + "COMO CALCULA: pelo ROI. Superávit é acima de +10%, neutro entre −10% e +10% e déficit abaixo de −10%. "
+                            "O QUE É: como os filmes do gênero com orçamento até o valor avaliado se dividem entre superávit, neutro e déficit.\n"
+                            + "COMO CALCULA: déficit é ROI abaixo de 0%, neutro vai de 0% a 20%, inclusive, e superávit é ROI acima de 20%. O KPI de risco conta todo ROI positivo. "
                             + "A barra de baixo mostra quantos chegaram a " + textoReceita + ".\n"
                             + "COMO LER: quanto maior a fatia amarela, melhor o histórico. Clique na legenda para ocultar uma faixa.");
                     })

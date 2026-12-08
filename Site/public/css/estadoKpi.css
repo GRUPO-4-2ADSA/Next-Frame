@@ -1,0 +1,7 @@
+[data-estado-kpi="favoravel"] {
+    color: #59e49a;
+}
+
+[data-estado-kpi="desfavoravel"] {
+    color: #ff7777;
+}

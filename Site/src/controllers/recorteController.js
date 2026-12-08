@@ -78,7 +78,8 @@ function buscarFilmesQueAtingiramReceita(req, res) {
         return res.status(400).json({ mensagem: "A receita desejada é inválida!" });
     }
 
-    recorteModel.buscarReceitasDoRecorte(genero, orcamento)
+    var orcamentoMinimo = Math.ceil(orcamento * 3 / 5);
+    recorteModel.buscarReceitasDoRecorte(genero, orcamento, orcamentoMinimo)
         .then(function (receitas) {
             if (receitas.length == 0) {
                 return res.status(404).json({
@@ -100,6 +101,8 @@ function buscarFilmesQueAtingiramReceita(req, res) {
                 quantidadeFilmes: receitas.length,
                 quantidadeAtingiram: quantidadeAtingiram,
                 porcentagem: porcentagem,
+                orcamentoMinimo: orcamentoMinimo,
+                orcamentoMaximo: orcamento,
                 receitaDesejada: receitaDesejada
             });
         })

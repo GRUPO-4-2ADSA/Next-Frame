@@ -30,9 +30,9 @@ function contarFilmesRecorte(genero, orcamento) {
         SELECT COUNT(*) AS total, COALESCE(SUM(receita > orcamento), 0) AS positivos
         FROM filme
         WHERE ${FILTRO_GENERO}
-          AND orcamento > 0 AND receita > 0 AND orcamento <= ?;
+          AND orcamento > 0 AND receita > 0 AND orcamento BETWEEN ? * 0.60 AND ?;
     `;
-    return database.executar(instrucao, [genero, orcamento]);
+    return database.executar(instrucao, [genero, orcamento, orcamento]);
 }
 
 function listarRetornosDoGenero(genero) {

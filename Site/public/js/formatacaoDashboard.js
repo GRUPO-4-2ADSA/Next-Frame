@@ -1,3 +1,13 @@
+function sinalizarKpi(elemento, resultado) {
+    if (resultado > 0) {
+        elemento.dataset.estadoKpi = 'favoravel';
+    } else if (resultado < 0) {
+        elemento.dataset.estadoKpi = 'desfavoravel';
+    } else {
+        delete elemento.dataset.estadoKpi;
+    }
+}
+
 const generosDashboard = new Map([
     ['action', 'Ação'], ['adventure', 'Aventura'], ['animation', 'Animação'],
     ['comedy', 'Comédia'], ['documentary', 'Documentário'], ['family', 'Família'],
@@ -65,4 +75,16 @@ function atualizarRodapeDispersao(api) {
         ? 'Dispersão: ' + api.total.toLocaleString('pt-BR') + ' filmes analisados.'
         : 'Dados da dispersão indisponíveis.';
     lancamentos.textContent = 'Lançamentos na dispersão: ' + (intervalo || 'período indisponível') + '.';
+}
+function atualizarDicaRisco({ perfil, faixas }, faixaOrcamento) {
+    if (!perfil || !faixas) return;
+
+    document.getElementById("kpiRiscoDica").dataset.dica = [
+        "Perfil da empresa: " + perfil,
+        "Recorte: filmes do gênero avaliado, com receita positiva e orçamento de " +
+            faixaOrcamento + " (60% a 100% do orçamento avaliado).",
+        "Risco alto: abaixo de " + faixas.medio + "%.",
+        "Risco médio: de " + faixas.medio + "% até menos de " + faixas.baixo + "%.",
+        "Risco baixo: " + faixas.baixo + "% ou mais."
+    ].join("\n");
 }

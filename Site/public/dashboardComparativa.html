@@ -16,8 +16,12 @@
     <link rel="stylesheet" href="css/menuTopo.css">
     <link rel="stylesheet" href="css/tooltip.css">
     <link rel="stylesheet" href="css/ImprimirPdf.css">
-    <link rel="icon" type="image/x-icon" href="assets/img/fav.png">
+    <link rel="icon" type="image/png" href="assets/img/fav.png">
 
+    <link rel="stylesheet" href="css/estadoKpi.css">
+    <link rel="stylesheet" href="css/aviso.css">
+    <script src="js/aviso.js" defer></script>
+    <script src="js/perfilRiscoHeader.js" defer></script>
     <script src="js/formatacaoDashboard.js"></script>
 </head>
 
@@ -602,6 +606,8 @@
                         if (dados.kpi != null) {
                             var elementoPosicao = document.querySelector(".box-kpi4 .informacao-kpi");
                             var elementoDescricao = document.querySelector(".box-kpi4 .descricao-kpi");
+                            sinalizarKpi(elementoPosicao,
+                                dados.kpi.posicaoAtual >= 1 && dados.kpi.posicaoAtual <= 5 ? 1 : -1);
 
                             var tituloInteresse = document.querySelector(
                                 ".box-linha:last-child .titulo-grafico"
@@ -648,7 +654,7 @@
                                             : dados.kpi.movimento == "entrou"
                                                 ? "ENTROU NO TOP 10 NESTE MÊS"
                                                 : "MANTEVE A MESMA POSIÇÃO EM RELAÇÃO AO MÊS ANTERIOR";
-                            if (foraDoTop5) elementoDescricao.textContent += " · FORA DO TOP 5 DOS 12 MESES";
+                            if (foraDoTop5) elementoDescricao.textContent += " · FORA DO TOP 5 DOS ÚLTIMOS 12 MESES";
                         }
 
                         // Atualiza o gráfico Top 5 gêneros mais buscados
@@ -802,7 +808,11 @@
                         // Atualiza a KPI
                         var kpi = dados.kpi;
                         const nome = traduzirGeneroDashboard(kpi.genero);
-                        const resumo = dados.totalFilmes.toLocaleString("pt-BR") + " filmes no ranking por ROI";
+                        const faixa = dados.faixaOrcamento;
+                        const resumo = dados.totalFilmes.toLocaleString("pt-BR") +
+                            " filmes de todos os gêneros no ranking por ROI" +
+                            (faixa ? " · Orçamentos de " + formatarValorDashboard(faixa.minimo) +
+                                " a " + formatarValorDashboard(faixa.maximo) : "");
                         document.getElementById("resumoRecorte").textContent = resumo;
                         atualizarRodapeFilmes(dados.totalFilmes, kpi.genero, dados.periodo, "no ranking por ROI");
                         const legenda = document.getElementById("legendaGeneroRoi");
@@ -810,8 +820,12 @@
                         legenda.textContent = kpi.posicao ? "● " + nome + " — gênero avaliado" : nome + " — fora do Top 10";
                         legenda.style.color = kpi.posicao ? corDestaque : "#d6d6d6";
 
-                        document.getElementById("posicaoGenero").textContent =
-                            kpi.posicao ? kpi.posicao + "º/10" : "FORA DO TOP 10";
+                        const posicaoGenero = document.getElementById("posicaoGenero");
+                        const temRoi = Number.isFinite(kpi.roiMediano);
+                        posicaoGenero.textContent =
+                            kpi.posicao ? kpi.posicao + "º/10" : temRoi ? "FORA DO TOP 10" : "SEM DADOS";
+                        sinalizarKpi(posicaoGenero,
+                            kpi.posicao && kpi.posicao <= 5 ? 1 : temRoi ? -1 : 0);
 
                         var roiGenero = kpi.roiMediano != null
                             ? kpi.roiMediano + "%"
